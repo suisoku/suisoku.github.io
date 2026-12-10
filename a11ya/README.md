@@ -72,3 +72,5 @@ the Pages deployment and public URLs after pushing.
 Live audit 13 (`studio-evolution/horizon-live-13.html?lang=fr`) is a browser-first exploration with the journal pinned on the left by default, optional unpinning into a drawer and local takeover. No runtime is connected.
 
 Silk Arc / Live audit 14 (`studio-evolution/silk-arc-live-14.html?lang=fr`) reuses the original Arc navigation and visual theme, with a browser-first workspace, optional right journal and local takeover.
+
+Landing grille (`landing-grille/`, French only) is a single-file landing mockup built around one promise: the RGAA audit grid fills itself in. The hero shows the 106 criteria in 13 themes resolving one by one, followed by one criterion replayed in a fictional browser session, the deliverables and a closing launcher. All results are fixed demonstration data; the forms validate locally, replay the demonstration and send nothing. A content security policy blocks network connections and form submissions; it self-hosts the Manrope latin subset and the `allya-128.png` mark. Reduced-motion users get the final state without animation.
