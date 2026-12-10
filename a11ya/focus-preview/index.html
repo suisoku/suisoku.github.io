@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A11ya — Accessibility in action</title>
+<style>
+:root{color-scheme:light;--paper:#f9f8f3;--ink:#172537;--muted:#526171;--blue:#234edb;--border:#d6d8d1;--space:clamp(20px,5vw,84px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+a{color:inherit;text-underline-offset:4px}button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.wrap{width:min(1216px,100%);margin:auto;padding-inline:var(--space)}
+.skip{position:absolute;left:1rem;top:-8rem;background:white;padding:.6rem;z-index:5}.skip:focus{top:1rem}
+header{border-bottom:1px solid var(--border)}.nav{display:flex;align-items:center;justify-content:space-between;min-height:75px}
+.brand{text-decoration:none;font-size:31px;letter-spacing:-.095em;font-weight:750;line-height:1}.brand span{color:var(--blue)}.workspace{font-size:14px;text-decoration:none;font-weight:650}.workspace:hover{text-decoration:underline}
+.hero{padding-block:clamp(42px,6.1vw,86px) clamp(38px,5vw,68px);display:grid;grid-template-columns:1.13fr 1fr;gap:clamp(30px,5.5vw,80px);align-items:center}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(47px,5.4vw,82px);font-weight:620;letter-spacing:-.073em;line-height:1.02}h1 em{font:italic 1.07em/.98 Baskervville,Georgia,serif;letter-spacing:-.066em;color:var(--blue)}
+.intro{font-size:clamp(17px,1.35vw,20px);line-height:1.48;max-width:37ch;margin:0 0 20px}
+label{display:block;font-weight:650;font-size:13px;margin:0 0 5px}
+.field{display:flex;align-items:stretch;width:100%;gap:5px;padding:4px;border:1px solid #939da5;border-radius:9px;background:#fff}.field:focus-within{border-color:var(--blue)}
+input{padding:9px;min-width:0;width:100%;color:var(--ink);background:transparent;border:0;border-radius:4px}input::placeholder{color:#667483}
+.primary,.action{border:0;border-radius:6px;padding:10px 15px;font-weight:650;font-size:14px;white-space:nowrap}.primary{background:var(--blue);color:white}.primary:hover{background:#193caf}
+.hint{font-size:12px;color:var(--muted);margin-top:7px}.error{color:#962e20}
+.demo{background:#e8eefb;border:1px solid #ced8ee;border-radius:17px;overflow:hidden;display:grid;grid-template-columns:.84fr 1.16fr;min-width:0}
+.story{padding:clamp(23px,3.8vw,52px);align-self:center}.demo h2{font-size:clamp(30px,3vw,46px);font-weight:620;letter-spacing:-.06em;line-height:1.06}.explain{margin:14px 0 22px;max-width:34ch;color:#37485d;font-size:16px}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.action{background:var(--ink);color:#fff}.action:hover{background:#30465c}.action[aria-disabled=true]{cursor:wait}.secondary{background:none;color:#344b75;border:0;text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:6px}
+.scene{padding:clamp(20px,3vw,38px);display:grid;place-items:center;position:relative;background-color:#dae5ff;background-image:radial-gradient(#a7bde766 1px,transparent 1px);background-size:12px 12px}
+.window{width:min(100%,440px);position:relative;background:white;border-radius:10px;overflow:hidden;border:1px solid #afbdd5;box-shadow:0 10px 25px #34477515;color:#1c2a38;font-size:13px}
+.chrome{height:28px;display:flex;align-items:center;gap:4px;padding:0 13px;background:#f4f6fa;border-bottom:1px solid #e1e6ed}.chrome i{border-radius:100%;width:5px;height:5px;background:#a2aab8}.chrome small{font-size:10px;color:#5d6876;margin-left:7px}
+.shop{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid #e3e5e9}.shop b{font:600 19px/1.1 Georgia,serif;letter-spacing:-.06em}.bag{color:#586572;font-size:11px}
+.order{padding:17px 20px 19px}.order h3{font-size:20px;letter-spacing:-.045em}.row{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e2e5e7;padding:12px 0 0;gap:10px;margin-top:12px}
+.row strong,.row small{display:block}.row small{color:#526171}.change{font-size:12px;text-decoration:underline;padding:4px}.pay{display:block;border-radius:4px;text-align:center;margin-top:14px;background:#ebedf1;padding:7px;font-size:12px;color:#465262}
+.ring{outline:3px solid var(--blue);outline-offset:3px;border-radius:2px}.sheet{position:absolute;inset:auto 10px 12px auto;width:76%;border:1px solid #859cbe;background:white;padding:14px 17px;border-radius:7px;box-shadow:0 5px 25px #1c304233}
+.slot{margin:9px 0 0;padding:5px 7px;border-radius:3px;background:#e6eeff;font-size:12px}.transcript{grid-column:1/-1;border-top:1px solid #c9d4eb;background:#f2f5fc;padding:12px clamp(23px,3vw,40px);font-size:14px;min-height:47px}.transcript b{color:#23449c}
+footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-block:30px;padding:17px 0;border-top:1px solid var(--border);font-size:13px;color:var(--muted)}footer nav{display:flex;gap:19px;flex-wrap:wrap}footer a:hover{color:var(--blue)}
+[hidden]{display:none!important}
+@media(max-width:750px){.hero,.demo{grid-template-columns:1fr}.hero{gap:20px}.hero h1{max-width:13ch}.intro{max-width:50ch}.demo .story{padding:24px}.explain{max-width:50ch;margin:9px 0 15px}.scene{padding:24px}.nav{min-height:62px}footer{align-items:flex-start;flex-direction:column}.wrap{padding-inline:20px}}
+@media(max-width:360px){.field{flex-wrap:wrap}.primary{width:100%}.scene{padding:13px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav"><a class="brand" href="#main" aria-label="A11ya home">a<span>11</span>ya<span>.</span></a><a class="workspace" href="https://a11ya.eu/en/workspace">Open workspace <span aria-hidden="true">↗</span></a></div></header>
+<main id="main" class="wrap">
+<section class="hero" aria-labelledby="headline"><h1 id="headline">Find out where<br><em>people get stuck.</em></h1>
+<div><p class="intro">Allya tries tasks like filling in a form and shows you where accessibility breaks down.</p>
+<form id="audit" novalidate><label for="url">Your page URL</label><div class="field"><input id="url" type="text" inputmode="url" autocomplete="off" placeholder="https://example.com" aria-describedby="hint"><button class="primary" type="submit">Audit my page <span aria-hidden="true">→</span></button></div><p class="hint" id="hint" aria-live="polite">Preview only. Try the sample audit below.</p></form></div></section>
+<section class="demo" aria-labelledby="sample-title">
+<div class="story"><h2 id="sample-title">What happens<br>after Escape?</h2><p class="explain">Follow one keyboard user as they choose a delivery slot and return to checkout.</p>
+<div class="actions"><button id="run" class="action" type="button">Run keyboard test <span aria-hidden="true">→</span></button><button type="button" class="secondary" id="replay" hidden>Replay the issue</button></div></div>
+<div class="scene" aria-hidden="true"><div class="window"><div class="chrome"><i></i><i></i><i></i><small>Shop preview / checkout</small></div>
+<div class="shop"><b id="logo">Forme Supply</b><span class="bag">Bag (1)</span></div><div class="order"><h3>Checkout</h3><div class="row"><div><strong>Delivery</strong><small id="delivery">Standard delivery</small></div><span class="change" id="change">Change delivery</span></div><span class="pay">Continue to payment</span></div>
+<div class="sheet" id="dialog" hidden><strong>Choose a delivery slot</strong><p class="slot" id="slot">Thursday · 9 am – 12 pm</p></div></div></div>
+<p class="transcript" role="status" aria-atomic="true"><b id="label">Keyboard test.</b> <span id="status">Watch where focus goes when the delivery window closes.</span></p>
+</section>
+<footer><span>A11ya · Accessibility audits</span><nav aria-label="More about A11ya"><a href="https://a11ya.eu/en#standards">Standards</a><a href="https://a11ya.eu/en#contact">Contact</a><a href="https://a11ya.eu/en#newsletter">Newsletter</a></nav></footer></main>
+<script>
+const byId = id => document.getElementById(id);
+const run = byId('run');
+const replay = byId('replay');
+let phase = 'ready';
+let running = false;
+function frame(target, label, text) {
+  document.querySelectorAll('.ring').forEach(item => item.classList.remove('ring'));
+  if (target) byId(target).classList.add('ring');
+  byId('label').textContent = label;
+  byId('status').textContent = text;
+}
+async function demonstrate(fixed) {
+  if (running) return;
+  running = true;
+  run.setAttribute('aria-disabled','true');
+  replay.hidden = true;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pause = ms => new Promise(resolve => setTimeout(resolve, reduced ? 0 : ms));
+  byId('dialog').hidden = true;
+  byId('delivery').textContent = 'Standard delivery';
+  frame('change','Enter.', 'The shopper opens “Change delivery.”');
+  await pause(900);
+  byId('dialog').hidden = false;
+  frame('slot','Delivery selected.', 'Thursday morning. The shopper presses Escape to close the window.');
+  await pause(1300);
+  byId('dialog').hidden = true;
+  byId('delivery').textContent = 'Thursday · 9 am – 12 pm';
+  if (fixed) {
+    frame('change','Fixed.', 'Focus returns to “Change delivery.” The next Tab takes the shopper to payment.');
+    phase = 'fixed';
+    run.textContent = 'Compare again ↻';
+  } else {
+    frame('logo','Issue found.', 'Focus jumps to the store logo. The shopper has to tab through the header again to reach payment.');
+    phase = 'issue';
+    run.textContent = 'Try the fix →';
+    replay.hidden = false;
+  }
+  running = false;
+  run.removeAttribute('aria-disabled');
+}
+run.addEventListener('click', () => demonstrate(phase === 'issue'));
+replay.addEventListener('click', () => { run.focus(); demonstrate(false); });
+byId('audit').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = byId('url');
+  const hint = byId('hint');
+  const value = input.value.trim();
+  let address;
+  try { address = new URL(value.includes('://') ? value : 'https://' + value); } catch {}
+  if (!address || !['https:','http:'].includes(address.protocol) || !address.hostname.includes('.') || address.username || address.password) {
+    input.setAttribute('aria-invalid','true');
+    hint.classList.add('error');
+    hint.textContent = 'Enter a page address, for example https://example.com.';
+    input.focus();
+    return;
+  }
+  input.removeAttribute('aria-invalid');
+  hint.classList.remove('error');
+  hint.textContent = 'Showing the sample checkout. This mockup keeps your URL in this tab.';
+  run.focus();
+  demonstrate(false);
+});
+</script>
+</body></html>
