@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f4ee">
+<title>a11ya — Quelle page ?</title>
+<meta name="description" content="Maquette de page d’accueil a11ya. Une seule question : quelle page ? Allya en fait l’audit RGAA complet, comme un auditeur.">
+<link rel="icon" href="allya-128.png">
+<link rel="preload" href="manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(manrope-latin.woff2) format("woff2")}
+:root{
+  color-scheme:light;
+  --paper:#f6f4ee;--card:#fffdf8;--ink:#17171d;--muted:#5b5a63;--line:#d9d5c8;--line-strong:#b9b4a4;
+  --violet:#4f48c4;--violet-deep:#3b35a0;--wash:#eae8fb;
+  --coral:#d4472b;--coral-ink:#a8341b;--green:#1c6b4d;--na:#8a8794;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --pad:clamp(20px,5.4vw,84px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 Manrope,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-underline-offset:4px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+img,svg{display:block}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:4px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.wrap{width:min(1400px,100%);margin-inline:auto;padding-inline:var(--pad)}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.02em}
+.skip{position:absolute;left:16px;top:-80px;z-index:30;padding:10px 14px;background:var(--ink);color:#fff;border-radius:6px;font-weight:650;font-size:14px}
+.skip:focus{top:16px}
+[hidden]{display:none!important}
+
+.top{position:absolute;inset:0 0 auto;z-index:5}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:84px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}
+.brand img{width:38px;height:38px}
+.brand span{font-size:30px;font-weight:750;letter-spacing:-.075em;line-height:1}
+.brand i{font-style:normal;color:var(--violet)}
+.space{display:inline-flex;align-items:center;gap:14px;min-height:44px;padding:0 16px;border:1px solid var(--line-strong);border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;transition:border-color 160ms,background 160ms}
+.space:hover{border-color:var(--ink);background:var(--card)}
+.arrow{display:inline-block;transition:transform 200ms var(--ease)}
+.space:hover .arrow{transform:translate(2px,-2px)}
+
+/* La question */
+.ask{display:flex;flex-direction:column;justify-content:center;min-height:100svh;padding:120px 0 56px}
+h1{font-size:clamp(58px,12.6vw,196px);font-weight:500;line-height:.92;letter-spacing:-.075em;margin-left:-.045em;padding-bottom:.1em}
+h1 span{display:inline-block;white-space:pre;opacity:0;transform:translateY(.18em);animation:letter 520ms var(--ease) forwards;animation-delay:calc(var(--i)*46ms + 150ms)}
+h1 .mark{color:var(--violet)}
+@keyframes letter{to{opacity:1;transform:none}}
+.sub{max-width:27em;margin-top:clamp(18px,2.2vw,30px);font-size:clamp(18px,1.7vw,24px);line-height:1.4;letter-spacing:-.015em;color:#3a3942;opacity:0;animation:fade 700ms var(--ease) 900ms forwards}
+.sub strong{font-weight:600;color:var(--ink)}
+@keyframes fade{to{opacity:1;transform:none}}
+form.q{margin-top:clamp(34px,4.6vw,70px);opacity:0;transform:translateY(14px);animation:fade 800ms var(--ease) 1150ms forwards}
+.linewrap{position:relative;display:flex;align-items:center;gap:clamp(12px,2vw,26px)}
+.line{position:relative;flex:1;display:flex;align-items:baseline;min-width:0;padding:.28em 0 .34em;font-size:clamp(22px,3.7vw,52px);letter-spacing:-.04em;line-height:1.2;cursor:text}
+.line::before,.line::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ink)}
+.line::after{height:4px;background:var(--violet);transform:scaleX(0);transform-origin:0 50%;transition:transform 500ms var(--ease)}
+.line:focus-within::after,.line.valid::after{transform:none}
+.proto{flex:none;color:#6c6a76;transition:opacity 200ms,max-width 300ms var(--ease);max-width:5em;overflow:hidden;white-space:nowrap}
+.line.own .proto{max-width:0;opacity:0}
+.line input{flex:1;min-width:0;width:100%;padding:0;border:0;background:transparent;font:inherit;letter-spacing:inherit;caret-color:var(--violet)}
+.line input:focus-visible{outline:0}
+.ghost{position:absolute;left:0;bottom:.34em;display:flex;align-items:baseline;color:#6c6a76;pointer-events:none;white-space:nowrap;transition:opacity 200ms}
+.ghost i{font-style:normal;visibility:hidden}
+.ghost b{font-weight:400}
+.ghost u{width:.06em;height:1.05em;margin-left:.04em;align-self:center;background:var(--violet);text-decoration:none;animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.line.typed .ghost,.line:focus-within .ghost u{opacity:0}
+.go{flex:none;display:grid;place-items:center;width:clamp(56px,6.6vw,92px);height:clamp(56px,6.6vw,92px);border:2px solid var(--ink);border-radius:50%;background:transparent;transition:background 300ms,border-color 300ms,color 300ms,transform 300ms var(--ease);will-change:transform}
+.go svg{width:38%;height:38%;transition:transform 300ms var(--ease)}
+.go:hover{background:var(--ink);color:#fff}
+.go.ready{background:var(--violet);border-color:var(--violet);color:#fff;animation:ready 600ms var(--ease)}
+.go.ready:hover{background:var(--violet-deep);border-color:var(--violet-deep)}
+.go:hover svg,.go.ready svg{transform:translateX(12%)}
+@keyframes ready{40%{box-shadow:0 0 0 14px #4f48c433}100%{box-shadow:0 0 0 22px #4f48c400}}
+.read{min-height:26px;margin-top:16px;font-size:15px;color:var(--muted)}
+.read b{font-weight:650;color:var(--ink)}
+.read.error{color:var(--coral-ink);font-weight:600}
+.read kbd{display:inline-block;padding:1px 7px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;background:var(--card);font:500 12px/1.5 var(--mono);color:var(--ink)}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.samples button{min-height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;font:400 13px/1 var(--mono);transition:background 200ms,border-color 200ms,transform 200ms var(--ease)}
+.samples button:hover{background:var(--card);border-color:var(--ink);transform:translateY(-2px)}
+
+/* L’audit en cours, puis le résultat */
+.work{min-height:100svh;padding:120px 0 80px}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;color:var(--muted)}
+.crumb b{padding:5px 10px;border-radius:6px;background:var(--ink);color:#fff;font-weight:500;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumb button{min-height:36px;padding:0 4px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;font:inherit;color:var(--ink)}
+.work .head{padding-bottom:0;margin-top:26px;font-size:clamp(44px,8.4vw,128px);font-weight:500;line-height:.96;letter-spacing:-.07em;margin-left:-.04em}
+.work .head:focus{outline:0}
+.work .head em{font-style:normal;color:var(--violet)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,6vw,110px);align-items:start;margin-top:clamp(30px,4.4vw,64px)}
+.trail{position:relative}
+.trail li{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);gap:16px;padding-bottom:22px;color:#77757f;transition:color 400ms}
+.trail li::before{content:"";position:absolute;left:11px;top:26px;bottom:-2px;width:2px;background:var(--line);}
+.trail li::after{content:"";position:absolute;left:11px;top:26px;bottom:-2px;width:2px;background:var(--violet);transform:scaleY(0);transform-origin:50% 0;transition:transform 900ms linear}
+.trail li:last-child::before,.trail li:last-child::after{display:none}
+.trail i{position:relative;z-index:1;display:grid;place-items:center;width:24px;height:24px;margin-top:2px;border:2px solid var(--line-strong);border-radius:50%;background:var(--paper);transition:border-color 300ms,background 300ms}
+.trail svg{width:12px;height:12px;stroke:#fff;stroke-width:2.2;fill:none;stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset 400ms var(--ease) 150ms}
+.trail strong{display:block;font-size:clamp(18px,1.7vw,23px);font-weight:500;letter-spacing:-.03em;line-height:1.3}
+.trail small{display:block;max-height:0;margin-top:3px;overflow:hidden;font:400 12.5px/1.55 var(--mono);color:var(--muted);opacity:0;transition:opacity 400ms,max-height 500ms var(--ease)}
+.trail li.on{color:var(--ink)}
+.trail li.on i{border-color:var(--violet);animation:pulse 1.2s infinite}
+.trail li.on small{max-height:5em;opacity:1}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #4f48c466}100%{box-shadow:0 0 0 10px #4f48c400}}
+.trail li.ok{color:var(--ink)}
+.trail li.ok i{border-color:var(--violet);background:var(--violet);animation:none}
+.trail li.ok svg{stroke-dashoffset:0}
+.trail li.ok::after{transform:none}
+.trail li.ok small{max-height:5em;opacity:1}
+.meter{position:sticky;top:24px;padding:clamp(22px,2.6vw,36px);border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 40px 80px -60px #17171d66}
+.meter p{color:var(--muted)}
+.meter .big{display:flex;align-items:baseline;gap:12px;margin:6px 0 18px;font-variant-numeric:tabular-nums}
+.meter .big strong{font-size:clamp(64px,8.6vw,132px);font-weight:500;line-height:.9;letter-spacing:-.07em;color:var(--ink)}
+.meter .big span{font-size:clamp(18px,1.8vw,26px);letter-spacing:-.03em}
+.track{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.track b{display:block;height:100%;width:100%;border-radius:3px;background:var(--violet);transform:scaleX(var(--p,0));transform-origin:0 50%;transition:transform 300ms linear}
+.meter .now{height:22px;margin-top:14px;font:400 12.5px/22px var(--mono);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+.outcome{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,6vw,110px);align-items:start;margin-top:clamp(30px,4.4vw,64px)}
+.outcome>*{opacity:0;transform:translateY(22px);animation:fade 800ms var(--ease) forwards}
+.outcome>*:nth-child(2){animation-delay:160ms}
+.score .big{display:flex;align-items:flex-end;gap:16px}
+.score .big strong{font-size:clamp(84px,12vw,190px);font-weight:500;line-height:.82;letter-spacing:-.075em;color:var(--violet-deep);font-variant-numeric:tabular-nums}
+.score .big>span{padding-bottom:.5em;font-size:15px;line-height:1.35;color:#3a3942}
+.bar{display:flex;gap:4px;height:22px;margin-top:28px}
+.bar i{display:block;border-radius:5px;flex:0 0 0;transition:flex-basis 1100ms var(--ease)}
+.bar .c{background:var(--violet)}
+.bar .n{background:repeating-linear-gradient(135deg,var(--coral) 0 5px,#f0a898 5px 7px)}
+.bar .a{border:1.5px solid var(--na)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font-size:14.5px;color:#3a3942}
+.key b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.demo{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.files li{display:inline-flex;align-items:center;gap:9px;padding:8px 13px 8px 9px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card);font:500 12.5px/1.4 var(--mono)}
+.files li::before{content:"";width:14px;height:17px;border:1.5px solid var(--violet);border-radius:2px 6px 2px 2px}
+.cases h3{margin-bottom:12px;font:400 12.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cases details{border-top:1px solid var(--line-strong)}
+.cases details:last-of-type{border-bottom:1px solid var(--line-strong)}
+.cases summary{display:grid;grid-template-columns:58px minmax(0,1fr) 26px;align-items:center;gap:14px;min-height:68px;padding:10px 2px;cursor:pointer;list-style:none;transition:padding 300ms var(--ease)}
+.cases summary::-webkit-details-marker{display:none}
+.cases summary:hover{padding-left:10px}
+.cases summary b{justify-self:start;padding:5px 8px;border-radius:5px;background:var(--coral-ink);color:#fff;font:600 12.5px/1 var(--mono)}
+.cases summary span{font-size:clamp(17px,1.6vw,21px);font-weight:500;letter-spacing:-.03em;line-height:1.25}
+.cases summary i{position:relative;width:26px;height:26px;border:1px solid var(--line-strong);border-radius:50%;transition:transform 350ms var(--ease)}
+.cases summary i::before,.cases summary i::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:1.5px;margin-top:-.75px;background:var(--ink);transition:transform 350ms var(--ease)}
+.cases summary i::after{transform:rotate(90deg)}
+.cases details[open] summary i{transform:rotate(180deg)}
+.cases details[open] summary i::after{transform:none}
+.cases dl{padding:2px 2px 22px 72px;animation:unfold 450ms var(--ease)}
+@keyframes unfold{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.cases dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:7px 0;font-size:15px;line-height:1.5}
+.cases dt{font:400 12px/1.9 var(--mono);color:var(--muted)}
+.cases code{font-family:var(--mono);font-size:13px}
+.more{margin-top:14px;font-size:14.5px;color:var(--muted)}
+.trust{margin-top:clamp(40px,5vw,72px);padding-top:clamp(24px,3vw,40px);border-top:1px solid var(--line-strong);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px}
+.trust p{max-width:24em;font-size:clamp(20px,2.1vw,30px);line-height:1.25;letter-spacing:-.035em}
+.pill{display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:0 26px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:17px;font-weight:600;text-decoration:none;transition:background 200ms,transform 200ms var(--ease)}
+.pill:hover{background:var(--violet);transform:translateY(-2px)}
+.pill:hover .arrow{transform:translate(2px,-2px)}
+
+/* Trois raisons */
+.why{padding:clamp(40px,6vw,90px) 0 clamp(56px,8vw,120px)}
+.why li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,5vw,90px);align-items:baseline;padding:clamp(22px,3vw,40px) 0;transition:padding 400ms var(--ease)}
+.why li::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--line-strong)}
+.why li::after{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--violet);transform:scaleX(0);transform-origin:0 50%;transition:transform 1100ms var(--ease)}
+.why li.in::after{transform:scaleX(.18)}
+.why li:hover::after{transform:none}
+.why li:hover{padding-left:14px}
+.why h3{font-size:clamp(30px,4.6vw,70px);font-weight:500;letter-spacing:-.06em;line-height:1}
+.why p{max-width:27em;font-size:clamp(16.5px,1.4vw,19.5px);color:#3a3942}
+.why li>*{opacity:0;transform:translateY(16px);transition:opacity 700ms var(--ease),transform 700ms var(--ease)}
+.why li.in>*{opacity:1;transform:none}
+.why li.in>p{transition-delay:120ms}
+.back{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding-top:clamp(28px,4vw,56px);border-top:1px solid var(--line-strong)}
+.back p{font-size:clamp(30px,4.6vw,70px);font-weight:500;letter-spacing:-.06em;line-height:1}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-block:22px 30px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+footer nav{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
+
+main[data-state="ask"] #line{view-transition-name:url}
+main:not([data-state="ask"]) #crumb{view-transition-name:url}
+::view-transition-old(url),::view-transition-new(url){height:100%;object-fit:contain;object-position:0 50%}
+::view-transition-group(url){animation-duration:520ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+
+@media (max-width:900px){
+  .grid,.outcome{grid-template-columns:1fr}
+  .meter{position:static;order:-1}
+  .why li{grid-template-columns:1fr;gap:10px}
+  .cases dl{padding-left:2px}
+  .cases dl div{grid-template-columns:1fr;gap:0}
+}
+@media (max-width:520px){
+  .brand span{font-size:26px}
+  .ask{padding-top:104px}
+  .work{padding-top:104px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;transition-delay:0ms!important}
+  .ghost u{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="a11ya — accueil"><img src="allya-128.png" alt="" width="38" height="38"><span>a11ya<i>.</i></span></a>
+    <a class="space" href="https://a11ya.eu/fr/workspace">Mon espace <span class="arrow" aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main id="contenu" data-state="ask">
+
+<section class="ask" id="ask" aria-labelledby="titre">
+  <div class="wrap">
+    <h1 id="titre" aria-label="Quelle page ?"></h1>
+    <p class="sub">C’est la seule question qu’Allya vous posera. Le reste, elle le fait seule, <strong>avec la rigueur d’un auditeur.</strong></p>
+    <form class="q" id="form" novalidate>
+      <div class="linewrap">
+        <div class="line" id="line">
+          <span class="proto" aria-hidden="true">https://</span>
+          <label class="sr-only" for="url">Adresse de la page à auditer</label>
+          <input id="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" aria-describedby="read">
+          <span class="ghost" aria-hidden="true"><i>https://</i><b id="ghost"></b><u></u></span>
+        </div>
+        <button class="go" id="go" type="submit" aria-label="Lancer l’audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <p class="read" id="read">Collez une adresse, ou prenez un exemple.</p>
+      <div class="samples" role="group" aria-label="Pages d’exemple">
+        <button type="button" data-sample="mairie.example/rendez-vous">mairie.example/rendez-vous</button>
+        <button type="button" data-sample="boutique.example/panier">boutique.example/panier</button>
+        <button type="button" data-sample="portail.example/documents">portail.example/documents</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="work" id="work" hidden aria-labelledby="titre-travail">
+  <div class="wrap">
+    <p class="crumb mono"><span>Page</span><b id="crumb"></b><button type="button" id="change">Changer de page</button></p>
+    <h1 class="head" id="titre-travail" tabindex="-1">Allya <em>s’en occupe.</em></h1>
+
+    <div class="grid" id="running">
+      <ol class="trail" id="trail">
+        <li><i aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.4l2.6 2.6L10 3.4"/></svg></i><div><strong>Elle ouvre la page dans un vrai navigateur</strong><small>Chargement, scripts, styles : la page telle que vos visiteurs la reçoivent.</small></div></li>
+        <li><i aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.4l2.6 2.6L10 3.4"/></svg></i><div><strong>Elle la parcourt au clavier</strong><small>Tab après Tab, comme le ferait un auditeur.</small></div></li>
+        <li><i aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.4l2.6 2.6L10 3.4"/></svg></i><div><strong>Elle mesure : contrastes, zoom, structure</strong><small>Chaque texte contre son fond, chaque titre à son niveau.</small></div></li>
+        <li><i aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.4l2.6 2.6L10 3.4"/></svg></i><div><strong>Elle éprouve formulaires, médias et scripts</strong><small>Elle se trompe exprès pour lire les messages d’erreur.</small></div></li>
+        <li><i aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6.4l2.6 2.6L10 3.4"/></svg></i><div><strong>Elle tranche les 106 critères, preuves jointes</strong><small>Conforme, non conforme ou non applicable.</small></div></li>
+      </ol>
+      <div class="meter" aria-hidden="true">
+        <p class="mono">Critères vérifiés</p>
+        <p class="big"><strong id="done">0</strong><span>sur 106</span></p>
+        <div class="track"><b id="track"></b></div>
+        <p class="now" id="now">En attente…</p>
+      </div>
+    </div>
+
+    <div class="outcome" id="outcome" hidden>
+      <div class="score">
+        <p class="big"><strong><span id="rate">87</span>&nbsp;%</strong><span>de conformité<br>au RGAA 4.1.2</span></p>
+        <div class="bar" id="bar" aria-hidden="true"><i class="c"></i><i class="n"></i><i class="a"></i></div>
+        <p class="key"><span><b id="k-c">61</b> conformes</span><span><b id="k-n">9</b> non conformes</span><span><b id="k-a">36</b> non applicables</span></p>
+        <ul class="files" aria-label="Fichiers remis">
+          <li>grille-audit-rgaa.ods</li><li>rapport-audit.pdf</li><li>constats.csv</li>
+        </ul>
+        <p class="demo">Démonstration : ce résultat est fictif et votre adresse n’a pas quitté cet onglet.</p>
+      </div>
+      <div class="cases">
+        <h3>Les constats, du plus gênant au moins gênant</h3>
+        <details open>
+          <summary><b>7.3</b><span>Une liste déroulante est inatteignable au clavier</span><i aria-hidden="true"></i></summary>
+          <dl><div><dt>Preuve</dt><dd>Six arrêts de tabulation relevés. La liste n’en fait pas partie.</dd></div><div><dt>Reproduire</dt><dd>Depuis le champ précédent, appuyer sur Tab : le focus saute la liste.</dd></div><div><dt>Corriger</dt><dd>Utiliser un <code>&lt;select&gt;</code> natif.</dd></div></dl>
+        </details>
+        <details>
+          <summary><b>11.1</b><span>Un champ n’a pas d’étiquette</span><i aria-hidden="true"></i></summary>
+          <dl><div><dt>Preuve</dt><dd>Champ de recherche sans <code>&lt;label&gt;</code>, sans <code>aria-label</code>, sans <code>title</code>.</dd></div><div><dt>Reproduire</dt><dd>Placer le focus dans le champ avec un lecteur d’écran : seul «&nbsp;zone d’édition&nbsp;» est annoncé.</dd></div><div><dt>Corriger</dt><dd>Associer une étiquette visible : «&nbsp;Rechercher&nbsp;».</dd></div></dl>
+        </details>
+        <details>
+          <summary><b>3.2</b><span>Un texte d’aide est trop pâle</span><i aria-hidden="true"></i></summary>
+          <dl><div><dt>Preuve</dt><dd>Rapport de contraste mesuré : 2,9:1 pour 4,5:1 attendu.</dd></div><div><dt>Reproduire</dt><dd>Relever les deux couleurs calculées et appliquer la formule.</dd></div><div><dt>Corriger</dt><dd>Foncer le texte jusqu’à <code>#6b6c7e</code> au moins.</dd></div></dl>
+        </details>
+        <p class="more">Et six autres, documentés de la même façon dans le rapport.</p>
+      </div>
+    </div>
+
+    <div class="trust" id="trust" hidden>
+      <p>Chaque verdict vient avec sa preuve. Un auditeur peut tout relire, et tout contester.</p>
+      <button class="pill" type="button" id="another">Une autre page&nbsp;? <span class="arrow" aria-hidden="true">↗</span></button>
+    </div>
+    <p class="sr-only" role="status" id="status"></p>
+  </div>
+</section>
+
+<section class="why" aria-labelledby="titre-raisons">
+  <div class="wrap">
+    <h2 class="sr-only" id="titre-raisons">Pourquoi une seule question suffit</h2>
+    <ul id="why">
+      <li><h3>Sans friction</h3><p>Une adresse suffit. Ni script à installer, ni grille à remplir, ni réunion de lancement.</p></li>
+      <li><h3>Automatique</h3><p>Les 106 critères du RGAA sont vérifiés à chaque audit, du premier au dernier.</p></li>
+      <li><h3>Fiable comme un auditeur</h3><p>Elle agit comme un expert : au clavier, à 200&nbsp;%, formulaire en main. Et elle joint ses preuves.</p></li>
+    </ul>
+    <div class="back">
+      <p>Alors, quelle page&nbsp;?</p>
+      <a class="pill" href="#url" id="answer">Répondre <span class="arrow" aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 a11ya · Maquette, données de démonstration</span>
+    <nav aria-label="Autres pistes de page d’accueil"><span>Autres pistes :</span><a href="../landing-grille/">La grille</a><a href="../landing-direct/">Le direct</a><a href="../landing-rayons-x/">Rayons X</a></nav>
+    <a href="https://a11ya.eu/fr/privacy">Confidentialité</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const sleep = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+
+  // Données de démonstration.
+  const TOTAL = { c: 61, n: 9, a: 36 };
+  const COUNT = TOTAL.c + TOTAL.n + TOTAL.a;
+  const THEMES = ['Images', 'Cadres', 'Couleurs', 'Multimédia', 'Tableaux', 'Liens', 'Scripts', 'Éléments obligatoires', 'Structuration', 'Présentation', 'Formulaires', 'Navigation', 'Consultation'];
+  const SIZES = [9, 2, 3, 13, 8, 2, 5, 10, 4, 14, 13, 11, 12];
+  const criteria = SIZES.flatMap((size, t) => Array.from({ length: size }, (_, c) => `${t + 1}.${c + 1} · ${THEMES[t]}`));
+  window.__question = { criteria: criteria.length, count: COUNT };
+
+  // Titre : une lettre après l'autre.
+  const title = $('#titre');
+  [...'Quelle page ?'].forEach((letter, index) => {
+    const span = document.createElement('span');
+    span.textContent = letter === ' ' ? ' ' : letter;
+    span.style.setProperty('--i', index);
+    span.setAttribute('aria-hidden', 'true');
+    if (letter === '?') span.className = 'mark';
+    title.append(span);
+  });
+
+  const main = $('#contenu');
+  const form = $('#form');
+  const line = $('#line');
+  const input = $('#url');
+  const go = $('#go');
+  const read = $('#read');
+  const ghost = $('#ghost');
+
+  function parse(value) {
+    const text = value.trim();
+    if (!text) return { state: 'empty' };
+    let address = null;
+    try { address = new URL(text.includes('://') ? text : `https://${text}`); } catch { address = null; }
+    const valid = address && ['https:', 'http:'].includes(address.protocol) && address.hostname.includes('.') && !address.hostname.endsWith('.') && !address.username && !address.password;
+    if (!valid) return { state: 'partial' };
+    return { state: 'valid', host: address.hostname, label: (address.hostname + address.pathname).replace(/\/$/, '') };
+  }
+
+  // Lecture de l'adresse pendant la frappe ; le message change après une courte pause.
+  let readTimer = 0;
+  function say(html, error) {
+    window.clearTimeout(readTimer);
+    readTimer = window.setTimeout(() => { read.classList.toggle('error', Boolean(error)); read.replaceChildren(...html); }, error ? 0 : 260);
+  }
+  const text = value => document.createTextNode(value);
+  const strong = value => { const node = document.createElement('b'); node.textContent = value; return node; };
+  const key = value => { const node = document.createElement('kbd'); node.textContent = value; return node; };
+
+  function react() {
+    const parsed = parse(input.value);
+    line.classList.toggle('typed', input.value.length > 0);
+    line.classList.toggle('own', /^\s*https?:/i.test(input.value));
+    line.classList.toggle('valid', parsed.state === 'valid');
+    const wasReady = go.classList.contains('ready');
+    go.classList.toggle('ready', parsed.state === 'valid');
+    if (parsed.state === 'valid' && !wasReady) input.removeAttribute('aria-invalid');
+    if (parsed.state === 'empty') say([text('Collez une adresse, ou prenez un exemple.')]);
+    else if (parsed.state === 'partial') say([text('Continuez : il manque le nom de domaine, par exemple '), strong('votre-site.fr'), text('.')]);
+    else say([text('Appuyez sur '), key('Entrée'), text(' : Allya audite '), strong(parsed.host), text('.')]);
+    return parsed;
+  }
+  input.addEventListener('input', react);
+
+  // Exemples qui s'écrivent tout seuls dans le champ vide.
+  const EXAMPLES = ['votre-site.fr/contact', 'mairie.example/rendez-vous', 'boutique.example/panier'];
+  (async () => {
+    if (reduced.matches) { ghost.textContent = EXAMPLES[0]; return; }
+    await sleep(1900);
+    for (let round = 0; ; round += 1) {
+      const word = EXAMPLES[round % EXAMPLES.length];
+      for (let k = 1; k <= word.length; k += 1) { ghost.textContent = word.slice(0, k); await sleep(48 + Math.random() * 40); }
+      await sleep(1900);
+      for (let k = word.length; k >= 0; k -= 1) { ghost.textContent = word.slice(0, k); await sleep(22); }
+      await sleep(420);
+    }
+  })();
+
+  // Bouton aimanté : il se rapproche du pointeur quand celui-ci passe près.
+  let framed = false;
+  window.addEventListener('pointermove', event => {
+    if (reduced.matches || !fine.matches || main.dataset.state !== 'ask' || framed) return;
+    framed = true;
+    window.requestAnimationFrame(() => {
+      framed = false;
+      const box = go.getBoundingClientRect();
+      const dx = event.clientX - (box.left + box.width / 2);
+      const dy = event.clientY - (box.top + box.height / 2);
+      const near = Math.hypot(dx, dy) < 150;
+      go.style.transform = near ? `translate(${(dx * 0.22).toFixed(1)}px, ${(dy * 0.22).toFixed(1)}px)` : '';
+    });
+  }, { passive: true });
+
+  $$('[data-sample]').forEach(button => button.addEventListener('click', async () => {
+    const value = button.dataset.sample;
+    if (reduced.matches) { input.value = value; react(); launch(parse(value)); return; }
+    input.value = '';
+    for (let k = 1; k <= value.length; k += 1) { input.value = value.slice(0, k); react(); await sleep(16); }
+    await sleep(380);
+    launch(parse(value));
+  }));
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const parsed = react();
+    if (parsed.state !== 'valid') {
+      input.setAttribute('aria-invalid', 'true');
+      say([text('Il faut l’adresse d’une page, par exemple '), strong('votre-site.fr/contact'), text('.')], true);
+      input.focus();
+      return;
+    }
+    launch(parsed);
+  });
+
+  // L'audit de démonstration.
+  const work = $('#work');
+  const ask = $('#ask');
+  const heading = $('#titre-travail');
+  const steps = $$('#trail li');
+  const status = $('#status');
+  let run = 0;
+
+  function swap(change) {
+    if (document.startViewTransition && !reduced.matches) return document.startViewTransition(change).finished.catch(() => {});
+    change();
+    return Promise.resolve();
+  }
+
+  function setHeading(first, second) {
+    heading.replaceChildren(text(first), Object.assign(document.createElement('em'), { textContent: second }));
+  }
+
+  function count(node, target, duration) {
+    if (reduced.matches) { node.textContent = target; return; }
+    const start = performance.now();
+    const frame = now => {
+      const progress = Math.min(1, (now - start) / duration);
+      node.textContent = Math.round(target * (1 - Math.pow(1 - progress, 3)));
+      if (progress < 1) window.requestAnimationFrame(frame);
+    };
+    window.requestAnimationFrame(frame);
+  }
+
+  function finish() {
+    setHeading('C’est ', 'fait.');
+    $('#running').hidden = true;
+    $('#outcome').hidden = false;
+    $('#trust').hidden = false;
+    main.dataset.state = 'done';
+    const applicable = TOTAL.c + TOTAL.n;
+    count($('#rate'), Math.round(100 * TOTAL.c / applicable), 1300);
+    count($('#k-c'), TOTAL.c, 1100); count($('#k-n'), TOTAL.n, 1100); count($('#k-a'), TOTAL.a, 1100);
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      $('#bar .c').style.flexBasis = `${100 * TOTAL.c / COUNT}%`;
+      $('#bar .n').style.flexBasis = `${100 * TOTAL.n / COUNT}%`;
+      $('#bar .a').style.flexBasis = `${100 * TOTAL.a / COUNT}%`;
+    }));
+    status.textContent = `Audit de démonstration terminé : ${TOTAL.c} conformes, ${TOTAL.n} non conformes, ${TOTAL.a} non applicables.`;
+  }
+
+  async function launch(parsed) {
+    if (parsed.state !== 'valid' || main.dataset.state !== 'ask') return;
+    const mine = ++run;
+    go.style.transform = '';
+    await swap(() => {
+      $('#crumb').textContent = parsed.label;
+      ask.hidden = true;
+      work.hidden = false;
+      $('#running').hidden = false;
+      $('#outcome').hidden = true;
+      $('#trust').hidden = true;
+      setHeading('Allya ', 's’en occupe.');
+      steps.forEach(step => step.classList.remove('on', 'ok'));
+      $('#done').textContent = '0';
+      $('#track').style.setProperty('--p', 0);
+      $('#now').textContent = 'Ouverture de la page…';
+      $$('#bar i').forEach(part => { part.style.flexBasis = '0'; });
+      main.dataset.state = 'running';
+      window.scrollTo(0, 0);
+    });
+    heading.focus({ preventScroll: true });
+    status.textContent = `Audit de démonstration lancé pour ${parsed.label}.`;
+    if (reduced.matches) { steps.forEach(step => step.classList.add('ok')); await swap(finish); return; }
+
+    const shares = [0, 0.16, 0.42, 0.74, 1];
+    let checked = 0;
+    for (let s = 0; s < steps.length; s += 1) {
+      if (mine !== run) return;
+      steps[s].classList.add('on');
+      const target = Math.round(COUNT * shares[s]);
+      const until = performance.now() + (s === 0 ? 1100 : 1500);
+      while (performance.now() < until) {
+        if (mine !== run) return;
+        if (checked < target) {
+          checked += 1;
+          $('#done').textContent = checked;
+          $('#track').style.setProperty('--p', checked / COUNT);
+          $('#now').textContent = `Critère ${criteria[checked - 1]}`;
+        }
+        await sleep(34);
+      }
+      while (checked < target) { checked += 1; }
+      $('#done').textContent = checked;
+      $('#track').style.setProperty('--p', checked / COUNT);
+      steps[s].classList.remove('on');
+      steps[s].classList.add('ok');
+    }
+    $('#now').textContent = 'Rapport assemblé.';
+    await sleep(650);
+    if (mine !== run) return;
+    await swap(finish);
+  }
+
+  async function reset() {
+    run += 1;
+    await swap(() => {
+      work.hidden = true;
+      ask.hidden = false;
+      main.dataset.state = 'ask';
+      input.value = '';
+      react();
+      status.textContent = '';
+      window.scrollTo(0, 0);
+    });
+    input.focus({ preventScroll: true });
+  }
+  $('#change').addEventListener('click', reset);
+  $('#another').addEventListener('click', reset);
+  $('#answer').addEventListener('click', event => {
+    event.preventDefault();
+    if (main.dataset.state !== 'ask') { reset(); return; }
+    ask.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+    input.focus({ preventScroll: true });
+  });
+
+  // Un seul constat ouvert à la fois.
+  const cases = $$('.cases details');
+  cases.forEach(item => item.addEventListener('toggle', () => { if (item.open) cases.forEach(other => { if (other !== item) other.open = false; }); }));
+
+  // Les trois raisons se dessinent à l'arrivée.
+  const reveal = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('in'); reveal.unobserve(entry.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  $$('#why li').forEach(item => reveal.observe(item));
+})();
+</script>
+</body>
+</html>

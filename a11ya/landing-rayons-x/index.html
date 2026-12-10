@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f8fb">
+<title>a11ya — Ne nous croyez pas sur parole.</title>
+<meta name="description" content="Maquette de page d’accueil a11ya. Cette page s’audite elle-même sous votre curseur : cassez quelque chose, Allya le relève à l’instant.">
+<link rel="icon" href="allya-128.png">
+<link rel="preload" href="manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(manrope-latin.woff2) format("woff2")}
+@property --r{syntax:"<length>";inherits:true;initial-value:150px}
+:root{
+  color-scheme:light;
+  --paper:#f7f8fb;--white:#fff;--ink:#191a26;--muted:#585a6b;--line:#dfe1ea;--line-strong:#c3c6d4;
+  --violet:#4a43c4;--violet-deep:#37319c;--wash:#ecebfb;
+  --coral-ink:#a8341b;--coral-wash:#fdf1ee;--green:#19664a;--green-wash:#e9f6f0;
+  --night:#100f2e;--sky:#8fd3ff;--mint:#86e3c0;--amber:#ffd37a;--rose:#ff9580;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --pad:clamp(20px,5.2vw,80px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{position:relative;margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 Manrope,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5,h6,p,ul,ol,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-underline-offset:4px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+img,svg{display:block}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:4px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.wrap{width:min(1380px,100%);margin-inline:auto;padding-inline:var(--pad)}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.02em}
+.skip{position:absolute;left:16px;top:-80px;z-index:40;padding:10px 14px;background:var(--ink);color:#fff;border-radius:6px;font-weight:650;font-size:14px}
+.skip:focus{top:16px}
+em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.035em}
+
+/* Optique : la lentille et la vue d'audit */
+.optics{position:absolute;inset:0;z-index:20;overflow:hidden;pointer-events:none;--mx:-400px;--my:-400px}
+.xray{position:absolute;inset:0;background:#3b34c81f;-webkit-backdrop-filter:invert(1) hue-rotate(180deg) saturate(.8);backdrop-filter:invert(1) hue-rotate(180deg) saturate(.8);clip-path:circle(var(--r) at var(--mx) var(--my));opacity:0;transition:opacity 350ms,--r 350ms var(--ease)}
+.lens .xray,.audit .xray{opacity:1}
+.audit .xray{clip-path:none}
+.ring{position:absolute;left:0;top:0;width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);border:1.5px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px var(--violet),0 26px 60px -24px #100f2ecc;transform:translate(var(--mx),var(--my));opacity:0;transition:opacity 350ms,--r 350ms var(--ease)}
+.lens .ring{opacity:1}
+.audit .ring{opacity:0}
+.ring::after{content:"vue d’Allya";position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);padding:2px 9px;border-radius:999px;background:var(--violet);color:#fff;font:500 11px/1.6 var(--mono);white-space:nowrap}
+.ax{position:absolute;border:1px solid #8fd3ffb3;border-radius:3px}
+.ax b{position:absolute;left:-1px;bottom:100%;padding:0 5px;border-radius:3px 3px 0 0;background:var(--night);color:var(--sky);font:500 10.5px/16px var(--mono);white-space:nowrap}
+.ax.ok{border-color:#86e3c0b3}.ax.ok b{color:var(--mint)}
+.ax.bad{border-color:var(--rose);border-width:2px}.ax.bad b{color:var(--rose)}
+.ax.key{border-color:#ffd37ab3;border-radius:6px}
+.ax.key b{left:auto;right:-1px;color:var(--amber)}
+.ax.land{border:1px dashed #c9c6ffb3;border-radius:8px}
+.ax.land b{left:auto;right:8px;bottom:auto;top:6px;border-radius:3px;color:#d9d6ff}
+.spot{animation:spot 1400ms var(--ease)}
+@keyframes spot{0%{box-shadow:0 0 0 0 #4a43c400}25%{box-shadow:0 0 0 6px #4a43c466}100%{box-shadow:0 0 0 16px #4a43c400}}
+
+/* En-tête */
+.top{position:absolute;inset:0 0 auto;z-index:5}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:84px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none}
+.brand img{width:38px;height:38px}
+.brand span{font-size:30px;font-weight:750;letter-spacing:-.075em;line-height:1}
+.brand i{font-style:normal;color:var(--violet)}
+.top nav{display:flex;align-items:center;gap:10px}
+.switch{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:0 14px 0 8px;border:1px solid var(--line-strong);border-radius:999px;background:var(--white);font-size:14px;font-weight:600;transition:border-color 200ms,background 200ms}
+.switch::before{content:"";flex:none;width:38px;height:22px;border-radius:999px;background:#8a8c9c radial-gradient(circle at 11px 50%,#fff 0 8px,transparent 8.5px);transition:background-color 250ms,background-position 250ms var(--ease)}
+.switch[aria-pressed="true"]::before,.switch[aria-checked="true"]::before{background-color:var(--violet);background-position:16px 0}
+.switch:hover{border-color:var(--ink)}
+.space{display:inline-flex;align-items:center;gap:14px;min-height:44px;padding:0 16px;border:1px solid var(--line-strong);border-radius:999px;background:var(--white);font-size:14px;font-weight:600;text-decoration:none;transition:border-color 200ms}
+.space:hover{border-color:var(--ink)}
+.arrow{display:inline-block;transition:transform 200ms var(--ease)}
+.space:hover .arrow,.btn:hover .arrow{transform:translate(2px,-2px)}
+
+/* Ouverture */
+.hero{position:relative;padding:calc(84px + clamp(26px,5.4vw,84px)) 0 clamp(40px,5vw,72px);background-image:linear-gradient(#e6e8f1 1px,transparent 1px),linear-gradient(90deg,#e6e8f1 1px,transparent 1px);background-size:34px 34px;background-position:50% 0;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(#f7f8fb00,var(--paper));pointer-events:none}
+.scan{position:absolute;inset:0 0 auto;z-index:1;height:120px;background:linear-gradient(#4a43c400,#4a43c41f 85%,#4a43c4 100%);transform:translateY(-130px);pointer-events:none;animation:scan 1700ms cubic-bezier(.5,0,.3,1) 350ms 1 both}
+@keyframes scan{to{transform:translateY(110vh)}}
+.hero .wrap{position:relative;z-index:2}
+.stamp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:clamp(18px,2.2vw,30px);padding:7px 14px 7px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--white);color:#3d3f52}
+.stamp::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #19664a26}
+.stamp b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+h1{max-width:10.5em;font-size:clamp(46px,8.3vw,132px);font-weight:500;line-height:.98;letter-spacing:-.065em}
+h1 em{color:var(--violet);letter-spacing:-.05em}
+.lede{max-width:30em;margin-top:clamp(20px,2.4vw,34px);font-size:clamp(18px,1.6vw,22px);line-height:1.45;letter-spacing:-.01em;color:#33354a}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;margin-top:clamp(22px,2.6vw,36px)}
+.btn{display:inline-flex;align-items:center;gap:14px;min-height:52px;padding:0 22px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:16px;font-weight:600;text-decoration:none;transition:background 200ms,transform 200ms var(--ease)}
+.btn:hover{background:var(--violet);transform:translateY(-2px)}
+.btn[aria-pressed="true"]{background:var(--violet)}
+.text-link{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:600;text-decoration:none;border-bottom:1.5px solid var(--ink);transition:color 200ms,border-color 200ms}
+.text-link:hover{color:var(--violet);border-color:var(--violet)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(40px,5.4vw,84px);border-top:1.5px solid var(--ink)}
+.fact{position:relative;display:flex;flex-direction:column;justify-content:flex-start;width:100%;padding:18px 18px 20px 0;border:0;border-right:1px solid var(--line-strong);background:none;text-align:left;transition:background 250ms,padding 300ms var(--ease)}
+.fact+.fact{padding-left:18px}
+.fact:last-child{border-right:0}
+.fact:hover{background:var(--white);padding-left:18px}
+.fact span{display:flex;align-items:center;gap:8px;font:400 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fact span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+.fact.bad span::before{background:var(--coral-ink)}
+.fact strong{display:block;margin-top:10px;font-size:clamp(17px,1.5vw,21px);font-weight:500;line-height:1.3;letter-spacing:-.025em}
+.fact.bad strong{color:var(--coral-ink)}
+.for-touch{display:none}
+@media not all and (hover:hover) and (pointer:fine){.for-mouse{display:none}.for-touch{display:inline}}
+.enter>*{opacity:0;transform:translateY(20px);animation:rise 800ms var(--ease) forwards}
+.enter>*:nth-child(2){animation-delay:90ms}.enter>*:nth-child(3){animation-delay:180ms}.enter>*:nth-child(4){animation-delay:270ms}.enter>*:nth-child(5){animation-delay:360ms}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* Sections */
+.block{padding:clamp(60px,8vw,120px) 0}
+.eyebrow{display:flex;align-items:center;gap:14px;margin-bottom:20px;font-size:12px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:#3d3f52}
+.eyebrow span{font:400 12px/1 var(--mono);letter-spacing:0;color:var(--muted)}
+h2{font-size:clamp(36px,5.6vw,88px);font-weight:500;line-height:1.02;letter-spacing:-.062em}
+h2 em{color:var(--violet);letter-spacing:-.05em}
+.intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,6vw,96px);align-items:end;margin-bottom:clamp(30px,4vw,56px)}
+.intro p{max-width:31em;color:#33354a}
+
+/* Cassez quelque chose */
+.lab{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(22px,4vw,64px);align-items:start}
+.spec{position:relative;border:1px solid var(--line-strong);border-radius:18px;background:var(--white);box-shadow:0 50px 90px -60px #191a2680;overflow:hidden}
+.spec-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line);background:#f1f2f8;color:#3d3f52}
+.spec-body{padding:clamp(20px,2.6vw,34px) clamp(20px,2.6vw,34px) clamp(24px,3vw,38px)}
+.probe{position:relative;width:fit-content;max-width:100%;border-radius:6px;outline:1.5px solid transparent;outline-offset:5px;transition:outline-color 300ms}
+.probe::after{content:attr(data-tag);position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);padding:2px 8px;border-radius:5px;background:var(--green-wash);color:var(--green);font:500 11.5px/1.6 var(--mono);white-space:nowrap;transition:background 300ms,color 300ms}
+.probe[data-state="bad"]{outline-color:var(--coral-ink)}
+.probe[data-state="bad"]::after{background:var(--coral-ink);color:#fff}
+.probe.jolt{animation:jolt 420ms}
+@keyframes jolt{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.spec-logo{width:44px;height:44px;margin-bottom:16px}
+.spec h3{font-size:clamp(24px,2.5vw,34px);font-weight:600;letter-spacing:-.045em;line-height:1.1}
+.spec-sub{margin-top:12px;font-size:17px;font-weight:650;letter-spacing:-.02em;line-height:1.3}
+.spec-text{max-width:22em;margin-top:6px;font-size:16px;color:#33354a}
+.spec-text.pale{color:#bfc1cf}
+.spec label,.spec .label{display:block;margin:18px 0 6px;font-size:14px;font-weight:650}
+.spec input{display:block;width:min(260px,100%);height:44px;padding:0 12px;border:1px solid #7c7f93;border-radius:8px;background:#fff;font-size:16px}
+.spec-go{margin-top:18px;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-size:15px;font-weight:650}
+.panel h3{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:14px;font-size:clamp(20px,2vw,27px);font-weight:500;letter-spacing:-.035em}
+.panel h3 b{font-weight:500;font-variant-numeric:tabular-nums}
+.panel h3.bad{color:var(--coral-ink)}
+.panel h3 small{font:400 12.5px/1.4 var(--mono);letter-spacing:0;color:var(--muted)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 18px;padding:16px 0;border-top:1px solid var(--line-strong);transition:background 400ms}
+.row:last-of-type{border-bottom:1px solid var(--line-strong)}
+.row .switch{padding:0;border:0;background:none;min-width:44px;justify-content:center}
+.row .switch::before{background-color:#8a8c9c}
+.row .switch[aria-checked="true"]::before{background-color:var(--coral-ink)}
+.row strong{display:block;font-size:clamp(17px,1.5vw,20px);font-weight:550;letter-spacing:-.025em;line-height:1.25}
+.row p{margin-top:2px;font-size:14.5px;color:var(--muted)}
+.row p b{font:500 12px/1 var(--mono);color:var(--ink)}
+.verdict{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:var(--green-wash);color:var(--green);font-size:13px;font-weight:650;white-space:nowrap;transition:background 300ms,color 300ms}
+.verdict::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.row.bad{background:linear-gradient(90deg,var(--coral-wash),#fdf1ee00)}
+.row.bad .verdict{background:var(--coral-ink);color:#fff}
+.row.bad p{color:var(--coral-ink)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:18px;font-size:14.5px;color:var(--muted)}
+.fix{min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:999px;background:none;font-size:14.5px;font-weight:650;transition:background 200ms,color 200ms,opacity 300ms}
+.fix:hover{background:var(--ink);color:#fff}
+.fix[disabled]{opacity:.38;cursor:default;background:none;color:inherit}
+
+/* Plus loin */
+.beyond{background:var(--night);color:#f1f0ff;color-scheme:dark}
+.beyond :focus-visible{outline-color:#b6b1ff}
+.beyond .eyebrow{color:#c9c6ec}.beyond .eyebrow span{color:#b6b1ff}
+.beyond h2 em{color:#b6b1ff}
+.beyond .intro p{color:#c9c6ec}
+.belt{position:relative;display:flex;align-items:center;gap:16px;margin:clamp(8px,1.6vw,22px) 0 clamp(40px,5vw,70px)}
+.tape{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.tape ul{display:flex;gap:12px;width:max-content;animation:belt 46s linear infinite}
+.belt:hover .tape ul,.belt.paused .tape ul{animation-play-state:paused}
+@keyframes belt{to{transform:translateX(calc(-50% - 6px))}}
+.tape li{display:inline-flex;align-items:baseline;gap:10px;padding:10px 18px;border:1px solid #ffffff33;border-radius:999px;font-size:clamp(17px,1.6vw,22px);letter-spacing:-.025em;white-space:nowrap}
+.tape li b{font:500 12px/1 var(--mono);color:#b6b1ff}
+.tape li small{font:400 12px/1 var(--mono);color:#c9c6ec}
+.pause{flex:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff4d;border-radius:50%;background:none;transition:border-color 200ms,background 200ms}
+.pause:hover{border-color:#fff;background:#ffffff14}
+.pause svg{width:12px;height:12px}
+.vows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,64px);padding-top:26px;border-top:1px solid #ffffff33}
+.vows h3{margin-bottom:10px;font:400 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#b6b1ff}
+.vows p{font-size:clamp(18px,1.6vw,22px);line-height:1.38;letter-spacing:-.02em;max-width:19em}
+
+/* Clôture */
+.close{padding:clamp(64px,8vw,120px) 0}
+.close .inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,6vw,96px);align-items:end}
+.launch label{display:block;margin-bottom:7px;font-size:13px;font-weight:650}
+.field{display:flex;gap:6px;padding:5px;border:1px solid #7c7f93;border-radius:999px;background:var(--white);transition:border-color 160ms,box-shadow 160ms}
+.field:focus-within{border-color:var(--violet);box-shadow:0 0 0 4px #4a43c426}
+.field input{flex:1;min-width:0;padding:10px 16px;border:0;border-radius:999px;background:transparent;font-size:16px}
+.field input::placeholder{color:#62647a}
+.field input:focus-visible{outline:0}
+.field .btn{min-height:46px;font-size:15px}
+.hint{margin-top:9px;min-height:20px;font-size:13px;color:var(--muted)}
+.hint.error{color:var(--coral-ink);font-weight:600}
+footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-block:22px 30px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+footer nav{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
+
+@media (min-width:700px){h1 em,h2 em{display:block;width:fit-content}}
+@media (max-width:1100px){
+  .probe::after{left:auto;right:0;top:auto;bottom:calc(100% + 4px);transform:none}
+}
+@media (max-width:900px){
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fact:nth-child(2){border-right:0}
+  .fact:nth-child(n+3){border-top:1px solid var(--line-strong)}
+  .fact:nth-child(3){padding-left:0}
+  .intro,.lab,.close .inner{grid-template-columns:1fr}
+  .vows{grid-template-columns:1fr}
+  .ring::after{display:none}
+}
+@media (max-width:520px){
+  .brand span{font-size:26px}
+  .space{display:none}
+  .row{grid-template-columns:auto minmax(0,1fr)}
+  .row .verdict{grid-column:2;justify-self:start}
+  .field{flex-wrap:wrap;border-radius:18px}
+  .field .btn{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;transition-delay:0ms!important}
+  .scan{display:none}
+  .tape ul{animation:none;flex-wrap:wrap;width:auto}
+  .tape{-webkit-mask-image:none;mask-image:none}
+  .tape li[aria-hidden]{display:none}
+  .pause{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#contenu" aria-label="a11ya — accueil"><img src="allya-128.png" alt="" width="38" height="38"><span>a11ya<i>.</i></span></a>
+    <nav aria-label="Navigation principale">
+      <button class="switch wide" type="button" id="view" aria-pressed="false"><span>Vue d’audit</span></button>
+      <a class="space" href="https://a11ya.eu/fr/workspace">Mon espace <span class="arrow" aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+
+<section class="hero" aria-labelledby="titre">
+  <div class="scan" aria-hidden="true"></div>
+  <div class="wrap enter">
+    <p class="stamp mono">Cette page vient d’être auditée : <b id="s-count">0</b> éléments mesurés en <b id="s-ms">0</b>&nbsp;ms</p>
+    <h1 id="titre">Ne nous croyez pas <em>sur parole.</em></h1>
+    <p class="lede"><span class="for-mouse">Promenez votre souris :</span><span class="for-touch">Activez la vue d’audit :</span> vous voyez cette page comme Allya la voit, mesures à l’appui. Puis cassez quelque chose, pour voir si elle le remarque.</p>
+    <div class="acts">
+      <a class="btn" href="#casser">Casser quelque chose <span class="arrow" aria-hidden="true">↓</span></a>
+      <a class="text-link" href="#lancer">Auditer ma page <span class="arrow" aria-hidden="true">↗</span></a>
+    </div>
+    <div class="facts" role="group" aria-label="Ce que l’audit de cette page a relevé">
+      <button class="fact" type="button" data-jump="headings"><span>Titres</span><strong id="f-headings">Mesure en cours…</strong></button>
+      <button class="fact" type="button" data-jump="keys"><span>Clavier</span><strong id="f-keys">Mesure en cours…</strong></button>
+      <button class="fact" type="button" data-jump="contrast"><span>Contrastes</span><strong id="f-contrast">Mesure en cours…</strong></button>
+      <button class="fact" type="button" data-jump="lang"><span>Langue</span><strong id="f-lang">Mesure en cours…</strong></button>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="casser" aria-labelledby="titre-casser">
+  <div class="wrap">
+    <p class="eyebrow"><span>01</span> À vous de jouer</p>
+    <div class="intro">
+      <h2 id="titre-casser">Cassez <em>quelque chose.</em></h2>
+      <p>Quatre défauts que l’on croise partout. Activez-en un : Allya le relève à l’instant, avec le critère et la mesure. Les valeurs sont vraies, l’inspecteur de votre navigateur donne les mêmes.</p>
+    </div>
+    <div class="lab">
+      <div class="spec" id="spec">
+        <p class="spec-bar mono"><span>Spécimen</span><span>mairie.example/rendez-vous</span></p>
+        <div class="spec-body">
+          <div class="probe" id="p-img" data-tag="alternative présente"><svg class="spec-logo" id="spec-logo" role="img" aria-label="Logo de la mairie de Valmont" viewBox="0 0 44 44"><rect width="44" height="44" rx="10" fill="#191a26"/><path d="M11 30V17l11-7 11 7v13h-7v-8h-8v8z" fill="#fff"/></svg></div>
+          <h3>Prendre rendez-vous</h3>
+          <div class="probe" id="p-head" data-tag="h3 puis h4"><h4 class="spec-sub" id="spec-sub">État civil</h4></div>
+          <div class="probe" id="p-text" data-tag="contraste"><p class="spec-text" id="spec-text">Choisissez un créneau à l’hôtel de ville. Vous recevrez une confirmation par courriel.</p></div>
+          <label id="spec-label" for="spec-mail">Courriel</label>
+          <div class="probe" id="p-field" data-tag="étiquette reliée"><input id="spec-mail" type="email" autocomplete="email"></div>
+          <button class="spec-go" type="button">Confirmer</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 id="tally"><span><b id="tally-n">0</b> <span id="tally-word">non-conformité sur ce spécimen</span></span><small id="tally-ms"></small></h3>
+        <div class="row" id="r-contrast">
+          <button class="switch" type="button" role="switch" aria-checked="false" data-break="contrast" aria-label="Pâlir le texte"></button>
+          <div><strong>Pâlir le texte</strong><p><b>3.2</b> <span data-measure>Mesure en cours…</span></p></div>
+          <span class="verdict" data-verdict>Conforme</span>
+        </div>
+        <div class="row" id="r-label">
+          <button class="switch" type="button" role="switch" aria-checked="false" data-break="label" aria-label="Détacher l’étiquette du champ"></button>
+          <div><strong>Détacher l’étiquette du champ</strong><p><b>11.1</b> <span data-measure>Mesure en cours…</span></p></div>
+          <span class="verdict" data-verdict>Conforme</span>
+        </div>
+        <div class="row" id="r-heading">
+          <button class="switch" type="button" role="switch" aria-checked="false" data-break="heading" aria-label="Sauter un niveau de titre"></button>
+          <div><strong>Sauter un niveau de titre</strong><p><b>9.1</b> <span data-measure>Mesure en cours…</span></p></div>
+          <span class="verdict" data-verdict>Conforme</span>
+        </div>
+        <div class="row" id="r-image">
+          <button class="switch" type="button" role="switch" aria-checked="false" data-break="image" aria-label="Retirer l’alternative de l’image"></button>
+          <div><strong>Retirer l’alternative de l’image</strong><p><b>1.1</b> <span data-measure>Mesure en cours…</span></p></div>
+          <span class="verdict" data-verdict>Conforme</span>
+        </div>
+        <div class="tools">
+          <span>Certains défauts ne se voient pas. Elle les relève quand même.</span>
+          <button class="fix" type="button" id="fix" disabled>Tout réparer</button>
+        </div>
+        <p class="sr-only" role="status" id="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block beyond" aria-labelledby="titre-loin">
+  <div class="wrap">
+    <p class="eyebrow"><span>02</span> Sur votre page</p>
+    <div class="intro">
+      <h2 id="titre-loin">Là, elle va <em>jusqu’au bout.</em></h2>
+      <p>Ici, quatre contrôles calculés dans votre navigateur. Sur votre page, Allya ouvre un vrai navigateur, s’y déplace au clavier, agrandit, remplit, écoute. Les treize thématiques du RGAA, 106 critères, avec la méthode d’un auditeur.</p>
+    </div>
+    <div class="belt" id="belt">
+      <div class="tape"><ul id="tape"></ul></div>
+      <button class="pause" type="button" id="pause" aria-label="Mettre le défilement en pause"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z" fill="currentColor"/></svg></button>
+    </div>
+    <ul class="vows">
+      <li><h3>Sans friction</h3><p>Vous donnez l’adresse. C’est tout ce qu’on vous demande.</p></li>
+      <li><h3>Automatique</h3><p>Les 106 critères sont vérifiés à chaque audit, du premier au dernier.</p></li>
+      <li><h3>Fiable comme un expert</h3><p>Chaque verdict vient avec sa mesure. Un auditeur peut tout relire, et tout contester.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="close" id="lancer" aria-labelledby="titre-lancer">
+  <div class="wrap">
+    <div class="inner">
+      <h2 id="titre-lancer">Maintenant, <em>la vôtre.</em></h2>
+      <form class="launch" data-launch novalidate>
+        <label for="url">Adresse de la page</label>
+        <div class="field">
+          <input id="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://votre-site.fr/page" aria-describedby="hint">
+          <button class="btn" type="submit">Lancer l’audit <span class="arrow" aria-hidden="true">↗</span></button>
+        </div>
+        <p class="hint" id="hint" aria-live="polite">Maquette : rien n’est envoyé.</p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 a11ya · Maquette, mesures calculées dans votre navigateur</span>
+    <nav aria-label="Autres pistes de page d’accueil"><span>Autres pistes :</span><a href="../landing-grille/">La grille</a><a href="../landing-direct/">Le direct</a><a href="../landing-question/">Une question</a></nav>
+    <a href="https://a11ya.eu/fr/privacy">Confidentialité</a>
+  </div>
+</footer>
+
+<div class="optics" id="optics" aria-hidden="true"><div class="xray" id="xray"></div><div class="ring"></div></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const body = document.body;
+  const optics = $('#optics');
+  const xray = $('#xray');
+
+  /* ---------- Mesures réelles, calculées sur cette page ---------- */
+  const fr = value => value.toFixed(1).replace('.', ',');
+  function rgba(value) {
+    const match = value.match(/rgba?\(([^)]+)\)/);
+    if (!match) return [0, 0, 0, 1];
+    const parts = match[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    return [parts[0], parts[1], parts[2], parts[3] === undefined ? 1 : parts[3]];
+  }
+  function backdrop(element) {
+    const layers = [];
+    for (let node = element; node && node.nodeType === 1; node = node.parentElement) {
+      const color = rgba(getComputedStyle(node).backgroundColor);
+      if (color[3] > 0) { layers.push(color); if (color[3] >= 1) break; }
+    }
+    let base = [255, 255, 255];
+    for (let k = layers.length - 1; k >= 0; k -= 1) {
+      const [r, g, b, a] = layers[k];
+      base = [r * a + base[0] * (1 - a), g * a + base[1] * (1 - a), b * a + base[2] * (1 - a)];
+    }
+    return base;
+  }
+  const channel = value => { const v = value / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const luminance = ([r, g, b]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  function contrast(element) {
+    const style = getComputedStyle(element);
+    const text = rgba(style.color);
+    const back = backdrop(element);
+    const mixed = [0, 1, 2].map(k => text[k] * text[3] + back[k] * (1 - text[3]));
+    const a = luminance(mixed);
+    const b = luminance(back);
+    const size = parseFloat(style.fontSize);
+    const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+    return { ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), need: large ? 3 : 4.5 };
+  }
+  const visible = element => element.getClientRects().length > 0;
+  const scope = () => [$('header'), $('main'), $('footer')];
+
+  function textHolders() {
+    const found = new Set();
+    scope().forEach(root => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (!node.nodeValue.trim()) continue;
+        const parent = node.parentElement;
+        if (!parent || parent.closest('[aria-hidden="true"], .sr-only, script, style') || !visible(parent)) continue;
+        found.add(parent);
+      }
+    });
+    return [...found];
+  }
+  const KEYS = 'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex="0"]';
+
+  function inspect() {
+    const start = performance.now();
+    const texts = textHolders().map(element => ({ element, ...contrast(element) }));
+    const headings = scope().flatMap(root => $$('h1, h2, h3, h4, h5, h6', root)).filter(visible);
+    const levels = headings.map(element => Number(element.tagName[1]));
+    const skips = levels.filter((level, k) => k > 0 && level - levels[k - 1] > 1).length;
+    const keys = scope().flatMap(root => $$(KEYS, root)).filter(visible);
+    const images = scope().flatMap(root => $$('img, [role="img"]', root)).filter(visible);
+    const lowest = texts.reduce((low, item) => (item.ratio < low.ratio ? item : low), texts[0]);
+    const failing = texts.filter(item => item.ratio < item.need);
+    return { texts, headings, levels, skips, keys, images, lowest, failing, lang: document.documentElement.lang, ms: performance.now() - start };
+  }
+
+  /* ---------- Vue d'audit : une étiquette par élément mesuré ---------- */
+  function box(element, className, label) {
+    const rect = element.getBoundingClientRect();
+    const node = document.createElement('div');
+    node.className = `ax ${className}`;
+    node.style.cssText = `left:${rect.left + window.scrollX - 3}px;top:${rect.top + window.scrollY - 2}px;width:${rect.width + 6}px;height:${rect.height + 4}px`;
+    const tag = document.createElement('b');
+    tag.textContent = label;
+    node.append(tag);
+    return node;
+  }
+  const LAND = [['header', 'banner'], ['main', 'main'], ['footer', 'contentinfo']];
+  function draw(report) {
+    const parts = [];
+    LAND.forEach(([selector, role]) => parts.push(box($(selector), 'land', role)));
+    const holders = new Set(report.texts.map(item => item.element));
+    report.texts.forEach(item => {
+      const element = item.element;
+      const inline = getComputedStyle(element).display === 'inline';
+      if (inline && !element.matches('a, button')) return;
+      if (element.closest(KEYS) || holders.has(element.parentElement)) return;
+      const heading = /^H[1-6]$/.test(element.tagName) ? `${element.tagName.toLowerCase()} · ` : '';
+      parts.push(box(element, item.ratio < item.need ? 'bad' : 'ok', `${heading}${fr(item.ratio)}:1`));
+    });
+    report.images.forEach(element => {
+      const name = element.getAttribute('aria-label') || element.getAttribute('alt');
+      const decorative = element.tagName === 'IMG' && element.getAttribute('alt') === '';
+      parts.push(box(element, decorative || name ? 'ok' : 'bad', decorative ? 'img · décorative' : name ? 'img · alternative' : 'img · sans alternative'));
+    });
+    report.keys.forEach((element, index) => parts.push(box(element, 'key', `Tab ${index + 1}`)));
+    xray.replaceChildren(...parts);
+  }
+
+  /* ---------- Résultat de la page : bandeau et quatre repères ---------- */
+  const jumps = {};
+  function count(node, target, format = String) {
+    if (reduced.matches) { node.textContent = format(target); return; }
+    const start = performance.now();
+    const frame = now => {
+      const progress = Math.min(1, (now - start) / 900);
+      node.textContent = format(target * (1 - Math.pow(1 - progress, 3)));
+      if (progress < 1) window.requestAnimationFrame(frame);
+    };
+    window.requestAnimationFrame(frame);
+  }
+  function publish(report, animate) {
+    const measured = report.texts.length + report.keys.length + report.images.length;
+    const ms = Math.max(1, Math.round(report.ms));
+    if (animate) { count($('#s-count'), measured, value => Math.round(value)); count($('#s-ms'), ms, value => Math.max(1, Math.round(value))); } else { $('#s-count').textContent = measured; $('#s-ms').textContent = ms; }
+    const set = (id, textValue, bad) => { const node = $(id); node.textContent = textValue; node.closest('.fact').classList.toggle('bad', Boolean(bad)); };
+    set('#f-headings', report.skips ? `${report.headings.length} titres, ${report.skips} saut de niveau` : `${report.headings.length} titres, hiérarchie continue`, report.skips);
+    set('#f-keys', `${report.keys.length} arrêts, dans l’ordre de lecture`, false);
+    set('#f-contrast', report.failing.length ? `${report.failing.length} texte sous le seuil : ${fr(report.lowest.ratio)}:1` : `${report.texts.length} textes, le plus faible à ${fr(report.lowest.ratio)}:1`, report.failing.length);
+    set('#f-lang', report.lang ? `« ${report.lang} » déclarée sur la page` : 'Aucune langue déclarée', !report.lang);
+    jumps.headings = report.headings.find((element, k) => k > 0 && report.levels[k] - report.levels[k - 1] > 1) || report.headings[0];
+    jumps.keys = report.keys[0];
+    jumps.contrast = report.lowest.element;
+    jumps.lang = $('.stamp');
+    window.__rayons = { measured, ms: report.ms, headings: report.headings.length, skips: report.skips, keys: report.keys.length, lowest: Number(report.lowest.ratio.toFixed(2)), failing: report.failing.length, lang: report.lang, boxes: xray.children.length };
+  }
+  let last = null;
+  function audit(animate) {
+    last = inspect();
+    draw(last);
+    publish(last, animate);
+    return last;
+  }
+
+  /* ---------- Lentille ---------- */
+  const lens = { x: -400, y: -400, tx: -400, ty: -400, moving: false, user: false, cx: 0, cy: 0 };
+  function place() {
+    optics.style.setProperty('--mx', `${lens.x.toFixed(1)}px`);
+    optics.style.setProperty('--my', `${lens.y.toFixed(1)}px`);
+  }
+  function follow() {
+    const dx = lens.tx - lens.x;
+    const dy = lens.ty - lens.y;
+    if (reduced.matches || Math.hypot(dx, dy) < 0.6) { lens.x = lens.tx; lens.y = lens.ty; place(); lens.moving = false; return; }
+    lens.x += dx * (lens.user ? 0.32 : 0.075);
+    lens.y += dy * (lens.user ? 0.32 : 0.075);
+    place();
+    window.requestAnimationFrame(follow);
+  }
+  function aim(x, y) {
+    lens.tx = x; lens.ty = y;
+    if (!lens.moving) { lens.moving = true; window.requestAnimationFrame(follow); }
+  }
+  const centre = element => { const rect = element.getBoundingClientRect(); return [rect.left + rect.width / 2 + window.scrollX, rect.top + rect.height / 2 + window.scrollY]; };
+
+  window.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    if (!lens.user) { lens.user = true; body.classList.add('lens'); }
+    lens.cx = event.clientX; lens.cy = event.clientY;
+    aim(event.pageX, event.pageY);
+  }, { passive: true });
+  window.addEventListener('scroll', () => { if (lens.user) aim(lens.cx + window.scrollX, lens.cy + window.scrollY); }, { passive: true });
+  window.addEventListener('pointerdown', event => { if (event.pointerType === 'mouse') optics.style.setProperty('--r', '215px'); });
+  window.addEventListener('pointerup', () => optics.style.removeProperty('--r'));
+  document.documentElement.addEventListener('mouseleave', () => { if (lens.user) aim(lens.tx, -500); });
+  document.addEventListener('focusin', event => {
+    if (!body.classList.contains('lens') || !event.target.matches(':focus-visible')) return;
+    const [x, y] = centre(event.target);
+    aim(x, y);
+  });
+
+  // À l'arrivée, la lentille se présente seule, puis attend la souris.
+  async function tour() {
+    if (reduced.matches || !fine.matches) return;
+    const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+    await wait(700);
+    if (lens.user) return;
+    const title = $('#titre').getBoundingClientRect();
+    lens.x = title.left + window.scrollX - 60; lens.y = title.top + window.scrollY + title.height * 0.3;
+    place();
+    body.classList.add('lens');
+    const lede = $('.lede').getBoundingClientRect();
+    const stops = [[title.left + title.width * 0.55, title.top + title.height * 0.35], [title.left + title.width * 0.3, title.top + title.height * 0.8], [lede.left + lede.width * 0.5, lede.top + lede.height * 0.5], [window.innerWidth * 0.72, window.innerHeight * 0.46]];
+    for (const [x, y] of stops) {
+      if (lens.user) return;
+      aim(x + window.scrollX, y + window.scrollY);
+      await wait(1050);
+    }
+  }
+
+  // Vue d'audit complète : l'équivalent au clavier et au toucher.
+  const view = $('#view');
+  view.addEventListener('click', () => {
+    const on = view.getAttribute('aria-pressed') !== 'true';
+    view.setAttribute('aria-pressed', String(on));
+    body.classList.toggle('audit', on);
+  });
+
+  // Chaque repère mène à l'élément qui le justifie.
+  $$('[data-jump]').forEach(button => button.addEventListener('click', () => {
+    const target = jumps[button.dataset.jump];
+    if (!target) return;
+    target.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'center' });
+    target.classList.remove('spot');
+    void target.offsetWidth;
+    target.classList.add('spot');
+    window.setTimeout(() => { const [x, y] = centre(target); lens.user = false; if (fine.matches) { body.classList.add('lens'); aim(x, y); } }, reduced.matches ? 0 : 450);
+  }));
+
+  /* ---------- Cassez quelque chose ---------- */
+  const spec = { text: $('#spec-text'), label: $('#spec-label'), input: $('#spec-mail'), logo: $('#spec-logo') };
+  const BREAKS = {
+    contrast: on => spec.text.classList.toggle('pale', on),
+    label: on => { if (on) spec.label.removeAttribute('for'); else spec.label.setAttribute('for', 'spec-mail'); },
+    heading: on => {
+      const old = $('#spec-sub');
+      const next = document.createElement(on ? 'h6' : 'h4');
+      next.id = 'spec-sub'; next.className = 'spec-sub'; next.textContent = old.textContent;
+      old.replaceWith(next);
+    },
+    image: on => { if (on) spec.logo.removeAttribute('aria-label'); else spec.logo.setAttribute('aria-label', 'Logo de la mairie de Valmont'); },
+  };
+  function examine() {
+    const start = performance.now();
+    const measured = contrast(spec.text);
+    const labelled = spec.input.labels.length > 0 || Boolean(spec.input.getAttribute('aria-label')) || Boolean(spec.input.getAttribute('title'));
+    const levels = $$('h3, h4, h5, h6', $('#spec')).map(element => Number(element.tagName[1]));
+    const jump = levels[1] - levels[0];
+    const name = spec.logo.getAttribute('aria-label');
+    return {
+      ms: performance.now() - start,
+      contrast: { bad: measured.ratio < measured.need, measure: measured.ratio < measured.need ? `Contraste de ${fr(measured.ratio)}:1, quand il en faut ${fr(measured.need)}` : `Contraste de ${fr(measured.ratio)}:1`, tag: `${fr(measured.ratio)}:1`, probe: '#p-text', row: '#r-contrast', code: '3.2' },
+      label: { bad: !labelled, measure: labelled ? 'Étiquette reliée au champ' : 'Aucune étiquette reliée au champ', tag: labelled ? 'étiquette reliée' : 'sans étiquette', probe: '#p-field', row: '#r-label', code: '11.1' },
+      heading: { bad: jump > 1, measure: jump > 1 ? `h${levels[0]} puis h${levels[1]} : ${jump - 1 > 1 ? 'deux niveaux sautés' : 'un niveau sauté'}` : `h${levels[0]} puis h${levels[1]}, dans l’ordre`, tag: `h${levels[0]} puis h${levels[1]}`, probe: '#p-head', row: '#r-heading', code: '9.1' },
+      image: { bad: !name, measure: name ? `Alternative : « ${name} »` : 'Image sans alternative', tag: name ? 'alternative présente' : 'sans alternative', probe: '#p-img', row: '#r-image', code: '1.1' },
+    };
+  }
+  const state = {};
+  function report(announce) {
+    const result = examine();
+    let bad = 0;
+    const news = [];
+    ['contrast', 'label', 'heading', 'image'].forEach(key => {
+      const item = result[key];
+      const row = $(item.row);
+      const probe = $(item.probe);
+      if (item.bad) bad += 1;
+      row.classList.toggle('bad', item.bad);
+      $('[data-measure]', row).textContent = item.measure;
+      $('[data-verdict]', row).textContent = item.bad ? 'Non conforme' : 'Conforme';
+      probe.dataset.tag = item.tag;
+      probe.dataset.state = item.bad ? 'bad' : 'ok';
+      if (state[key] !== undefined && state[key] !== item.bad) {
+        probe.classList.remove('jolt'); void probe.offsetWidth; if (item.bad) probe.classList.add('jolt');
+        news.push(item.bad ? `Non-conformité relevée, critère ${item.code} : ${item.measure}.` : `Critère ${item.code} de nouveau conforme.`);
+      }
+      state[key] = item.bad;
+    });
+    $('#tally-n').textContent = bad;
+    $('#tally-word').textContent = bad > 1 ? 'non-conformités sur ce spécimen' : 'non-conformité sur ce spécimen';
+    $('#tally').classList.toggle('bad', bad > 0);
+    $('#tally-ms').textContent = `relevé en ${result.ms < 1 ? fr(Math.max(0.1, result.ms)) : Math.round(result.ms)} ms`;
+    $('#fix').disabled = bad === 0;
+    if (announce && news.length) $('#status').textContent = news.join(' ');
+    return bad;
+  }
+  $$('[data-break]').forEach(button => button.addEventListener('click', () => {
+    const on = button.getAttribute('aria-checked') !== 'true';
+    button.setAttribute('aria-checked', String(on));
+    BREAKS[button.dataset.break](on);
+    report(true);
+    audit(false);
+  }));
+  $('#fix').addEventListener('click', () => {
+    $$('[data-break][aria-checked="true"]').forEach(button => { button.setAttribute('aria-checked', 'false'); BREAKS[button.dataset.break](false); });
+    report(false);
+    audit(false);
+    $('#status').textContent = 'Tout est réparé : le spécimen est de nouveau conforme.';
+    $('[data-break]').focus();
+  });
+
+  /* ---------- Les treize thématiques ---------- */
+  const THEMES = [['Images', 9], ['Cadres', 2], ['Couleurs', 3], ['Multimédia', 13], ['Tableaux', 8], ['Liens', 2], ['Scripts', 5], ['Éléments obligatoires', 10], ['Structuration de l’information', 4], ['Présentation de l’information', 14], ['Formulaires', 13], ['Navigation', 11], ['Consultation', 12]];
+  const tape = $('#tape');
+  [false, true].forEach(copy => THEMES.forEach(([name, size], index) => {
+    const item = document.createElement('li');
+    if (copy) item.setAttribute('aria-hidden', 'true');
+    const number = document.createElement('b'); number.textContent = String(index + 1).padStart(2, '0');
+    const label = document.createElement('span'); label.textContent = name;
+    const total = document.createElement('small'); total.textContent = `${size} critères`;
+    item.append(number, label, total);
+    tape.append(item);
+  }));
+  const pause = $('#pause');
+  pause.addEventListener('click', () => {
+    const paused = $('#belt').classList.toggle('paused');
+    pause.setAttribute('aria-label', paused ? 'Reprendre le défilement' : 'Mettre le défilement en pause');
+    $('path', pause).setAttribute('d', paused ? 'M2.5 1l8 5-8 5z' : 'M2 1h3v10H2zM7 1h3v10H7z');
+  });
+
+  /* ---------- Formulaire ---------- */
+  $$('[data-launch]').forEach(form => {
+    const input = $('input', form);
+    const hint = $('.hint', form);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = input.value.trim();
+      let address = null;
+      try { address = new URL(value.includes('://') ? value : `https://${value}`); } catch { address = null; }
+      const valid = address && ['https:', 'http:'].includes(address.protocol) && address.hostname.includes('.') && !address.username && !address.password;
+      input.toggleAttribute('aria-invalid', !valid);
+      if (!valid) input.setAttribute('aria-invalid', 'true');
+      hint.classList.toggle('error', !valid);
+      hint.textContent = valid ? 'Maquette : votre adresse ne quitte pas cet onglet. L’audit complet s’ouvrirait ici.' : 'Saisissez l’adresse d’une page, par exemple https://votre-site.fr/contact.';
+      if (!valid) input.focus();
+    });
+  });
+
+  /* ---------- Démarrage ---------- */
+  report(false);
+  const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  const settled = new Promise(resolve => window.setTimeout(resolve, reduced.matches ? 0 : 1250));
+  Promise.all([ready, settled]).then(() => { audit(true); tour(); });
+  let resizing = 0;
+  window.addEventListener('resize', () => { window.clearTimeout(resizing); resizing = window.setTimeout(() => audit(false), 180); });
+  new ResizeObserver(() => { window.clearTimeout(resizing); resizing = window.setTimeout(() => audit(false), 180); }).observe($('main'));
+})();
+</script>
+</body>
+</html>
