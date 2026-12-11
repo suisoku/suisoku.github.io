@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8f8fc">
+<title>a11ya — La grille RGAA se remplit toute seule.</title>
+<meta name="description" content="Allya est une agente d’audit. Confiez-lui une page : elle l’ouvre, la parcourt et la vérifie seule, avec la méthode d’un expert RGAA.">
+<link rel="icon" href="allya-128.png">
+<link rel="preload" href="manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(manrope-latin.woff2) format("woff2")}
+:root{
+  color-scheme:light;
+  --ink:#1f2030;--body:#45435a;--muted:#5f5c74;--violet:#5650c9;--action:#5350a3;--action-deep:#423f88;--line:#e2e1ea;--line-strong:#c9c6d5;--paper:#f9f9fc;
+  --coral:#d4472b;--coral-ink:#a8341b;--coral-wash:#fdf1ee;--green:#1c6b4d;--na:#8c89a4;
+  --night:#14122f;--soft:#c9c6ec;--lilac:#a59fff;--rose:#ff9580;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --gutter:max(clamp(22px,5.4vw,88px),calc(50vw - 648px));
+  --cols:minmax(0,.8fr) minmax(0,1.2fr);
+  --gap:clamp(28px,5vw,88px);
+  --bar:76px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 Manrope,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.page{position:relative;overflow:clip;isolation:isolate}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+img,svg{display:block}
+:is(a,button,input,textarea):focus-visible{outline:3px solid #6654c4;outline-offset:4px;border-radius:4px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:absolute;left:16px;top:-80px;z-index:60;padding:10px 14px;background:#fff;border:1px solid var(--line-strong);border-radius:6px;font-weight:650;font-size:14px}
+.skip:focus{top:16px}
+.icon{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform 200ms}
+[hidden]{display:none!important}
+[id]{scroll-margin-top:calc(var(--bar) + 20px)}
+
+/* Les lignes : un seul dessin, posé dans la page, qui défile avec elle */
+.art{position:absolute;z-index:1;inset:0 0 auto;overflow:hidden;pointer-events:none}
+.art canvas{position:absolute;left:0;width:100%}
+
+/* En-tête : il suit la page et prend le ton de ce qu'il survole */
+.header{position:fixed;z-index:40;inset:0 0 auto;height:var(--bar);padding:0 var(--gutter);display:flex;align-items:center;gap:28px;border-bottom:1px solid transparent;color:var(--ink);transition:background-color 240ms,border-color 240ms,color 240ms}
+.header.scrolled{background:#f9f9fcf2;border-bottom-color:var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.header[data-tone="dark"]{color:#f3f2ff}
+.header[data-tone="dark"].scrolled{background:#14122fe6;border-bottom-color:#ffffff1c}
+.header[data-tone="dark"] :is(a,button):focus-visible{outline-color:var(--lilac)}
+.brand{display:inline-flex;align-items:center;flex-shrink:0}
+.brand img{width:50px;height:50px;margin-left:-8px;margin-right:-1px;object-fit:contain;transition:filter 240ms}
+.header[data-tone="dark"] .brand img{filter:brightness(0) invert(1)}
+.brand>span{font-size:28px;font-weight:750;letter-spacing:-.075em}
+.brand i{font-style:normal;color:var(--violet);transition:color 240ms}
+.header[data-tone="dark"] .brand i{color:var(--lilac)}
+.navigation{display:flex;gap:32px;margin-inline:auto}
+.navigation a{min-height:44px;display:inline-flex;align-items:center;font-size:14.5px;font-weight:600;opacity:.76;transition:opacity 180ms}
+.navigation a:hover{opacity:1}
+.headerActions{display:flex;align-items:center;gap:12px}
+.iconButton{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:17px;opacity:.76;transition:opacity 180ms,background 180ms}
+.iconButton:hover{opacity:1;background:#8c89a426}
+.iconButton:disabled{cursor:default;opacity:.5}
+.workspaceLink{min-height:44px;display:flex;align-items:center;gap:14px;border:1px solid #8c89a466;border-radius:8px;padding:0 16px;font-size:14.5px;font-weight:650;transition:border-color 180ms}
+.workspaceLink:hover{border-color:currentColor}
+.workspaceLink:hover .icon,.primary:hover .icon{transform:translate(2px,-2px)}
+.primary{display:inline-flex;justify-content:center;align-items:center;gap:18px;min-height:52px;padding:0 22px;border:1px solid var(--action);border-radius:8px;color:#fff;background:var(--action);font-size:15.5px;font-weight:600;white-space:nowrap;transition:background 180ms}
+.primary:hover{background:var(--action-deep)}
+.primary .icon{font-size:18px}
+.header .primary{min-height:44px;padding:0 16px;gap:12px;font-size:14.5px}
+.header:not(.past) .primary{display:none}
+
+/* La scène : première section, puis les trois temps de la démonstration */
+.scene{position:relative;display:grid;--h:100svh}
+.night{position:absolute;z-index:0;left:-8%;right:-8%;top:calc(var(--h) - 11svh);bottom:0;border-radius:50% / 96px;background:var(--night);box-shadow:0 0 54px 16px var(--night);pointer-events:none}
+.flow{grid-area:1 / 1;position:relative;z-index:3;display:grid;grid-template-columns:var(--cols);column-gap:var(--gap);padding-inline:var(--gutter);pointer-events:none}
+.flow>*{pointer-events:auto}
+.hero{grid-column:1 / -1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:max(100svh,780px);padding:calc(var(--bar) + 24px) 0 clamp(150px,27svh,520px);text-align:center}
+.heroContent{position:relative;width:100%;min-width:0}
+.heroContent::before{content:"";position:absolute;z-index:-1;inset:-60px -4% -30px;pointer-events:none;background:radial-gradient(ellipse,#f8f8fcf2 0,#f8f8fc99 50%,transparent 74%)}
+.hero h1{font-size:clamp(42px,5.7vw,98px);font-weight:500;line-height:1.03;letter-spacing:-.06em}
+.hero h1 span{display:block}
+.hero h1 .accent{width:fit-content;margin-inline:auto;padding:0 .04em .08em;color:#4d4b99;background:linear-gradient(100deg,#34366b 0%,#5650c9 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.heroDescription{max-width:34em;margin:22px auto 0;font-size:18px;line-height:1.65;color:#514e66;text-wrap:balance}
+.heroDescription strong{font-weight:650;color:var(--ink)}
+.cta{display:grid;justify-items:center;align-content:start;min-height:152px;margin-top:30px}
+.heroActions{display:flex;justify-content:center;align-items:center;gap:26px}
+.explore{display:inline-flex;align-items:center;gap:12px;min-height:52px;color:#4f4b63;font-size:15.5px;font-weight:600}
+.explore .icon{font-size:16px}
+.explore:hover{color:var(--ink)}
+.explore:hover .icon{transform:translateY(3px)}
+.ask{width:min(660px,100%);text-align:left}
+.askLine{position:relative;display:flex;align-items:center;height:66px;padding:0 7px 0 20px;border:1px solid #b4b0cc;border-radius:11px;background:#fff;box-shadow:0 26px 54px -34px #2b2767a6;transition:border-color 180ms,box-shadow 180ms}
+.askLine:focus-within{border-color:var(--violet);box-shadow:0 0 0 4px #5650c924,0 26px 54px -34px #2b2767a6}
+.proto{flex:none;max-width:5em;overflow:hidden;white-space:nowrap;font-size:18px;color:#676579;transition:max-width 260ms var(--ease),opacity 200ms}
+.askLine.own .proto{max-width:0;opacity:0}
+.askLine input{flex:1;min-width:0;height:100%;padding:0;border:0;background:transparent;font-size:18px;letter-spacing:-.01em;caret-color:var(--violet)}
+.askLine input:focus-visible{outline:0}
+.ghost{position:absolute;left:20px;top:50%;display:flex;align-items:center;transform:translateY(-50%);font-size:18px;letter-spacing:-.01em;color:#676579;white-space:nowrap;pointer-events:none}
+.ghost i{font-style:normal;visibility:hidden}
+.ghost b{font-weight:400}
+.ghost u{width:1.5px;height:22px;margin-left:1px;background:var(--violet);text-decoration:none;animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.askLine.typed .ghost,.askLine:focus-within .ghost u{opacity:0}
+.askGo{flex:none;display:inline-flex;align-items:center;gap:14px;height:50px;margin-left:10px;padding:0 18px;border:1px solid var(--line-strong);border-radius:7px;background:#fff;color:#4d4c5a;font-size:14.5px;font-weight:600;white-space:nowrap;transition:background 220ms,border-color 220ms,color 220ms}
+.askGo:hover{border-color:#8f8ca6;color:var(--ink)}
+.askLine.valid .askGo{border-color:var(--action);background:var(--action);color:#fff}
+.askLine.valid .askGo:hover{background:var(--action-deep)}
+.askGo .icon{font-size:16px}
+.askLine.valid .askGo .icon{transform:translateX(3px)}
+.read{min-height:22px;margin:12px 2px 0;font-size:14.5px;color:var(--muted)}
+.read b{font-weight:650;color:var(--ink)}
+.read.error{color:var(--coral-ink);font-weight:600}
+.read kbd{display:inline-block;padding:0 7px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;background:#fff;font:500 12px/1.6 var(--mono);color:var(--ink)}
+.askTools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin:4px 2px 0}
+.askTools button{min-height:40px;padding:0;border:0;background:none;font-size:14.5px;font-weight:600;color:#4d4c5a;text-decoration:underline;text-decoration-color:#aba0be;text-underline-offset:4px}
+.askTools button:hover{color:var(--ink);text-decoration-color:currentColor}
+.askTools code{font:500 13px/1 var(--mono)}
+main[data-open="false"] #open{view-transition-name:launch}
+main[data-open="true"] #line{view-transition-name:launch}
+::view-transition-group(launch){animation-duration:420ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-old(launch),::view-transition-new(launch){height:100%;object-fit:fill}
+
+.step{grid-column:1;display:flex;flex-direction:column;justify-content:center;min-height:88svh;padding:40px 0;color:#f3f2ff}
+.step:last-of-type{min-height:104svh}
+#etape-1{margin-top:18svh}
+.step .n{margin-bottom:16px;font:400 12.5px/1 var(--mono);color:var(--soft)}
+.step h3{font-size:clamp(30px,3.4vw,50px);font-weight:500;line-height:1.08;letter-spacing:-.05em}
+.step h3+p{max-width:26em;margin-top:16px;font-size:18px;line-height:1.6;color:var(--soft)}
+.ruling{display:flex;align-items:baseline;gap:10px;margin-top:22px;font-size:15.5px}
+.ruling b{font:600 13px/1 var(--mono);color:var(--rose)}
+.ruling span{color:var(--rose)}
+
+/* Le plateau : le navigateur qu'Allya pilote, et son journal */
+.stageLayer{grid-area:1 / 1;position:sticky;top:0;align-self:start;z-index:2;display:grid;grid-template-columns:var(--cols);column-gap:var(--gap);height:100svh;padding:var(--bar) var(--gutter) 0;pointer-events:none}
+.stage{grid-column:2;align-self:center;min-width:0;transform:translate3d(var(--tx,-20vw),var(--ty,58svh),0) scale(var(--sc,.9));will-change:transform}
+.win,.shot{--fs:clamp(9.5px,1.5vh,13.5px);min-width:0;border:1px solid #cfcde0;border-radius:14px;background:#fff;color:#1e2030;overflow:hidden;box-shadow:0 2px 4px #14122f0f,0 24px 48px -22px #14122f66,0 70px 130px -60px #14122fcc}
+.bar{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;background:#f0f0f7;border-bottom:1px solid #dcdce8}
+.bar>i{width:8px;height:8px;border-radius:50%;background:#c3c1d4}
+.bar>span{margin-left:10px;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 12px;border:1px solid #dcdce8;border-radius:6px;background:#fff;font:400 11.5px/1.4 var(--mono);color:#4d4c5a}
+.bar>b{margin-left:auto;padding:3px 8px;border-radius:5px;background:#20212c;color:#fff;font:600 11px/1.4 var(--mono);opacity:0;transition:opacity 300ms}
+.bar>em{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:3px 9px 3px 5px;border-radius:999px;background:#e6e4f9;font-style:normal;font-size:11.5px;font-weight:650;color:#37347f;white-space:nowrap}
+.bar>em img{width:16px;height:16px}
+.bar>b+em{margin-left:10px}
+.view{position:relative;height:clamp(270px,43vh,410px);overflow:hidden;background:#fff}
+.mock{font-size:var(--fs);line-height:1.4;transition:font-size 800ms var(--ease),opacity 400ms}
+.m-top{display:flex;align-items:center;gap:1.3em;padding:1em 1.6em;border-bottom:1px solid #e6e6ef;white-space:nowrap;overflow:hidden}
+.m-top>b{flex:none;display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:.4em;background:#1e2030;color:#fff;font-size:.9em}
+.m-top strong{margin-right:auto;margin-left:-.5em;font-size:.85em;letter-spacing:.14em}
+.m-top span{position:relative;color:#3d3f52}
+.m-body{padding:1.4em 1.6em 1.6em}
+.m-crumb{position:relative;width:fit-content;font-size:.88em}
+.m-crumb::after{content:"Espace entreprise › Documents";color:#a2a3b4}
+.m-h{position:relative;width:fit-content;margin-top:.5em;font-size:1.75em;font-weight:650;letter-spacing:-.04em;line-height:1.15}
+.m-p{position:relative;width:fit-content;margin-top:.25em;color:#4d4f63}
+.m-search{display:flex;gap:.6em;margin-top:1em;padding-left:2.4em}
+.m-search span{position:relative;padding:.6em .9em;border:1px solid #9a9cb0;border-radius:.45em;color:#4d4f63}
+.m-search span:first-child{flex:1}
+.m-search span:last-child{font-weight:650;color:#1e2030}
+.m-docs{margin-top:1em;border-top:1px solid #e6e6ef}
+.m-docs li{display:flex;align-items:center;gap:.9em;padding:.8em .2em;border-bottom:1px solid #e6e6ef}
+.m-docs .fi{width:1.1em;height:1.4em;border:1.5px solid #9a9cb0;border-radius:.15em .45em .15em .15em}
+.m-docs .fn{flex:1;font-weight:650}
+.m-docs .fn small{display:block;font:400 .82em/1.5 var(--mono);color:#5d5c6b}
+.m-docs .dl{position:relative;display:grid;place-items:center;width:2.3em;height:2.3em;border:1px solid #9a9cb0;border-radius:.45em;transition:border-color 300ms,box-shadow 300ms}
+.m-docs .dl svg{width:1.1em;height:1.1em;fill:none;stroke:#1e2030;stroke-width:1.5}
+[data-k]::before{content:attr(data-k);position:absolute;left:-2.2em;top:50%;width:1.7em;height:1.7em;margin-top:-.85em;border-radius:50%;background:var(--violet);color:#fff;font:600 .78em/1.7em var(--mono);text-align:center;opacity:0;transition:opacity 260ms}
+.m-top [data-k]{margin-left:1.9em}
+.m-top [data-k]::before{left:-2.05em}
+.m-search span:last-child::before{left:50%;top:-1.3em;margin:0 0 0 -.85em}
+[data-k].seen::before{opacity:1}
+.dl.seen{border-color:var(--coral-ink);box-shadow:0 0 0 3px #a8341b26}
+.note{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 6px;border-radius:999px;background:var(--coral-ink);color:#fff;font-size:12px;line-height:1.4;font-weight:650;letter-spacing:0;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity 300ms,visibility 0s 300ms}
+.note b{padding:1px 6px;border-radius:999px;background:#fff;color:var(--coral-ink);font:600 11px/1.4 var(--mono)}
+.chip{position:absolute;left:100%;top:50%;margin:-9px 0 0 8px;padding:0 6px;border-radius:4px;background:var(--green);color:#fff;font:600 11px/18px var(--mono);white-space:nowrap;letter-spacing:0;opacity:0;transition:opacity 260ms}
+.chip.bad{background:var(--coral-ink)}
+.seen>.chip{opacity:1}
+.n-link{right:calc(100% + 2.6em);top:50%;margin-top:-13px}
+.n-con{left:calc(100% + 62px);top:50%;margin-top:-13px}
+.n-zoom{right:12px;top:calc(var(--fs)*7.4)}
+.win[data-found="1"] .n-link,.win[data-found="2"] .n-con,.win[data-found="3"] .n-zoom{opacity:1;visibility:visible;transition:opacity 300ms}
+.win[data-step="3"] .mock{font-size:calc(var(--fs)*2)}
+.win[data-step="3"] .bar>b{opacity:1}
+.win[data-found="3"] .m-top{box-shadow:inset -2.4em 0 1.2em -1.2em #a8341b55}
+.win.yours .mock{opacity:0}
+.wait{position:absolute;inset:0;padding:calc(var(--fs)*2) calc(var(--fs)*1.8);opacity:0;visibility:hidden;transition:opacity 350ms,visibility 0s 350ms}
+.win.yours .wait{opacity:1;visibility:visible;transition:opacity 350ms}
+.wait i{display:block;height:calc(var(--fs)*1.1);margin-bottom:calc(var(--fs)*1.1);border-radius:6px;background:#ecebf4}
+.wait i:nth-child(1){width:34%;height:calc(var(--fs)*2.1)}.wait i:nth-child(2){width:78%}.wait i:nth-child(3){width:62%}.wait i:nth-child(4){width:100%;height:calc(var(--fs)*6)}.wait i:nth-child(5){width:70%}
+/* Le curseur d'Allya : là où elle agit */
+.agent{position:absolute;z-index:4;left:0;top:0;width:0;height:0;border:2px solid var(--violet);border-radius:8px;box-shadow:0 0 0 3px #5650c92e;opacity:0;pointer-events:none;transition:left 330ms var(--ease),top 330ms var(--ease),width 330ms var(--ease),height 330ms var(--ease),opacity 220ms}
+.agent.on{opacity:1}
+.agent.bad{border-color:var(--coral-ink);box-shadow:0 0 0 3px #a8341b2e}
+.agent b{position:absolute;left:-2px;bottom:calc(100% + 3px);display:inline-flex;align-items:center;gap:4px;padding:1px 8px 1px 4px;border-radius:999px 999px 999px 3px;background:var(--violet);color:#fff;font-size:11px;font-weight:650;line-height:1.6;white-space:nowrap}
+.agent.low b{bottom:auto;top:calc(100% + 3px);border-radius:3px 999px 999px 999px}
+.agent.bad b{background:var(--coral-ink)}
+.agent b img{width:14px;height:14px;filter:brightness(0) invert(1)}
+/* Son journal */
+.console{background:#1b1942;color:#edecfa}
+.c-head{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-bottom:1px solid #ffffff1a;font-size:12.5px;white-space:nowrap;overflow:hidden}
+.c-head img{width:18px;height:18px;filter:brightness(0) invert(1)}
+.c-head b{font-weight:650}
+.c-head span{overflow:hidden;text-overflow:ellipsis;color:#c9c6ec}
+.c-head em{margin-left:auto;padding-left:12px;font:400 11px/1 var(--mono);color:#b4b1d8}
+.c-log{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:72px;padding:5px 14px 7px;overflow:hidden;font:400 11.5px/18px var(--mono)}
+.c-log li{flex:none;display:flex;gap:10px;white-space:nowrap;overflow:hidden;color:#c9c6ec}
+.c-log li i{flex:none;width:4.4em;font-style:normal;color:var(--lilac)}
+.c-log li span{overflow:hidden;text-overflow:ellipsis}
+.c-log li.bad span{color:#ffb4a3}
+.c-log li.new{animation:line 260ms var(--ease)}
+@keyframes line{from{opacity:0;transform:translateY(6px)}}
+
+/* Ce que vous recevez : deux vues fixes de l'espace de travail */
+.gets{position:relative;z-index:3;padding:clamp(80px,10vw,140px) var(--gutter) 0}
+.gets h2{font-size:clamp(34px,4.4vw,66px);font-weight:500;line-height:1.05;letter-spacing:-.058em}
+.gets h2+p{max-width:30em;margin-top:16px;font-size:18px;line-height:1.6;color:var(--body)}
+.pair{display:grid;grid-template-columns:var(--cols);gap:var(--gap);align-items:center;margin-top:clamp(44px,5.6vw,84px)}
+.pair.flip{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.pair h3{font-size:clamp(26px,2.7vw,40px);font-weight:500;line-height:1.12;letter-spacing:-.045em}
+.pair h3+p{max-width:24em;margin-top:14px;font-size:18px;line-height:1.6;color:var(--body)}
+.pair .fine{max-width:26em;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-strong);font-size:15px;line-height:1.6;color:var(--muted)}
+.pair .fine a{text-decoration:underline;text-decoration-color:#aba0be;text-underline-offset:4px;color:var(--body)}
+.pair .fine a:hover{color:#433da6;text-decoration-color:currentColor}
+.shot{--fs:clamp(9.5px,.93vw,13.5px);box-shadow:0 2px 4px #14122f0a,0 24px 48px -26px #14122f47,0 60px 110px -70px #14122f8c}
+.desk{display:grid;grid-template-columns:3.6em minmax(0,1fr);font-size:var(--fs);line-height:1.45;background:#fbfbfe}
+.d-rail{display:flex;flex-direction:column;align-items:center;gap:.9em;padding:.9em 0;background:linear-gradient(#e6e7f6,#eceaf8);border-right:1px solid #dcdce8}
+.d-rail img{width:2.2em;height:2.2em;margin-bottom:.4em}
+.d-rail i{width:1.9em;height:1.9em;border-radius:.5em;border:1.5px solid #8c89a4}
+.d-rail i.on{border-color:var(--violet);background:#fff;box-shadow:0 0 0 2px #5650c933}
+.d-main{min-width:0}
+.d-top{display:flex;align-items:stretch;justify-content:space-between;gap:1em;padding:0 1.3em;border-bottom:1px solid #e3e3ee;color:#4d4c5a;white-space:nowrap}
+.d-top>span{display:flex;align-items:center;padding:.75em 0;overflow:hidden;text-overflow:ellipsis}
+.d-top strong{margin-left:.35em;font-weight:650;color:#1e2030}
+.d-tabs{gap:1.4em}
+.d-tabs i{position:relative;display:flex;align-items:center;gap:.5em;font-style:normal;font-weight:650;color:#5d5c6b}
+.d-tabs i.on{color:#1e2030}
+.d-tabs i.on::after{content:"";position:absolute;inset:auto 0 -.75em;height:2px;background:var(--violet)}
+.d-tabs b{padding:.05em .5em;border-radius:999px;background:var(--coral-wash);color:var(--coral-ink);font-size:.88em}
+.d-cols{display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr)}
+.d-list{padding:.9em .8em;border-right:1px solid #e3e3ee}
+.d-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.15em .7em;padding:.7em;border-radius:.6em;color:#33323f}
+.d-list li.on{background:#fff;box-shadow:0 0 0 1px #c9c6d5,0 .6em 1.4em -.9em #2b2767}
+.d-list b{grid-row:span 2;align-self:start;padding:.15em .45em;border-radius:.35em;background:var(--coral-ink);color:#fff;font:600 .85em/1.5 var(--mono)}
+.d-list span{font-weight:650;line-height:1.25}
+.d-list small{font-size:.88em;color:#5d5c6b}
+.d-list .more{display:block;padding:.6em .7em;color:#5d5c6b}
+.d-detail{padding:1.2em 1.4em 1.5em;min-width:0}
+.d-tags{display:flex;align-items:center;gap:.7em;font-size:.92em}
+.d-tags b{padding:.25em .55em;border-radius:.35em;background:#1e2030;color:#fff;font:600 1em/1.3 var(--mono)}
+.d-tags span{padding:.15em .7em;border:1px solid var(--coral-ink);border-radius:999px;color:var(--coral-ink);font-weight:650}
+.d-tags i{font-style:normal;color:#5d5c6b}
+.d-title{margin-top:.6em;font-size:1.45em;font-weight:600;letter-spacing:-.035em;line-height:1.2}
+.d-impact{margin-top:.4em;color:#4d4c5a}
+.d-code{margin-top:1em;border-radius:.7em;background:#1d1c2b;color:#e9e8f5;overflow:hidden;font:400 .92em/1.75 var(--mono)}
+.d-code p{display:flex;justify-content:space-between;gap:1em;padding:.5em 1em;border-bottom:1px solid #ffffff1c;font-family:Manrope,sans-serif;font-weight:650;color:#fff}
+.d-code p span{font:400 .95em/1.6 var(--mono);color:#b9b5e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-code div{padding:.6em 0}
+.d-code span.l{display:block;padding:0 1em;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.d-code .issue{background:#a8341b40;box-shadow:inset 3px 0 var(--rose)}
+.d-code .add{background:#5650c93d;box-shadow:inset 3px 0 var(--lilac)}
+.d-code .k{color:#b9b5e8}.d-code .s{color:#f6c9a8}
+.d-foot{margin-top:.9em;color:#4d4c5a}
+.d-foot+.d-foot{margin-top:.3em}
+.d-foot b{font-weight:650;color:#1e2030}
+.d-grid{display:flex;flex-direction:column;gap:1.4em;padding:1.5em 1.8em 1.7em}
+.g-rate{display:flex;align-items:flex-end;gap:1.1em}
+.g-rate strong{font-size:4.4em;font-weight:500;line-height:.82;letter-spacing:-.07em;color:#433da6;font-variant-numeric:tabular-nums}
+.g-rate>span{line-height:1.4;color:#4d4c5a}
+.sky{--ch:.8em;--cg:.3em;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:.55em}
+.cells{display:flex;flex-direction:column-reverse;gap:var(--cg);height:calc(14*var(--ch) + 13*var(--cg))}
+.cell{flex:none;display:block;height:var(--ch);border-radius:.22em;border:1.5px dashed #cdcbdd;transition:background-color 200ms,border-color 200ms}
+.cell.on{border-style:solid;border-color:var(--violet);background:var(--violet)}
+.cell.on[data-s="n"]{border-color:var(--coral);background:repeating-linear-gradient(135deg,var(--coral) 0 5px,#f3b3a4 5px 7px)}
+.cell.on[data-s="a"]{border-color:var(--na);background:linear-gradient(var(--na),var(--na)) center / .7em 1.5px no-repeat}
+.lab{margin-top:.7em;padding-top:.55em;border-top:1px solid #c9c6d5;text-align:center;font:500 .85em/1 var(--mono);color:#494b78}
+.legend{--ch:.8em;display:flex;flex-wrap:wrap;gap:.4em 1.8em;color:#4d4c5a}
+.legend li{display:inline-flex;align-items:center;gap:.6em}
+.legend .cell{width:1.6em}
+.legend b{font-weight:700;color:#1e2030}
+
+/* Les deux dernières sections : sans lignes */
+.after{position:relative;z-index:3;padding:0 var(--gutter)}
+.closing{display:grid;justify-items:center;gap:28px;padding:clamp(110px,14vw,200px) 0 clamp(84px,10vw,140px);text-align:center}
+.closing h2{max-width:13em;font-size:clamp(34px,4.6vw,72px);font-weight:500;line-height:1.05;letter-spacing:-.058em;text-wrap:balance}
+.contact{display:grid;grid-template-columns:var(--cols);gap:var(--gap);padding:clamp(56px,7vw,100px) 0;border-top:1px solid var(--line-strong)}
+.contact h2{font-size:clamp(30px,3.4vw,50px);font-weight:500;line-height:1.08;letter-spacing:-.05em}
+.contact>div>p{max-width:24em;margin-top:16px;font-size:18px;line-height:1.6;color:var(--body)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.form .wide{grid-column:1 / -1}
+.form label{display:block;margin-bottom:7px;font-size:14.5px;font-weight:650}
+.form label span{font-weight:400;color:var(--muted)}
+.form input,.form textarea{display:block;width:100%;padding:13px 14px;border:1px solid #8f8ca6;border-radius:8px;background:#fff;font-size:16px;transition:border-color 160ms,box-shadow 160ms}
+.form textarea{min-height:132px;resize:vertical;line-height:1.5}
+.form input:focus-visible,.form textarea:focus-visible{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #5650c924}
+.form [aria-invalid="true"]{border-color:var(--coral-ink)}
+.form .err{min-height:20px;margin-top:5px;font-size:13.5px;font-weight:600;color:var(--coral-ink)}
+.formEnd{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.formEnd p{font-size:14.5px;color:var(--muted)}
+.formEnd p a{text-decoration:underline;text-decoration-color:#aba0be;text-underline-offset:4px}
+.footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 32px;padding:22px 0 30px;border-top:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+.footer .brand img{width:40px;height:40px;margin-left:-6px}
+.footer .brand>span{font-size:22px;color:var(--ink)}
+.footer nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px}
+.footer nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;color:#4d4c5a}
+.footer nav a:hover{color:var(--ink)}
+.footer nav a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-color:#8880b4}
+.footerLeft{display:flex;align-items:center;gap:18px}
+
+@media (max-width:980px){
+  :root{--bar:64px}
+  .scene{display:flex;flex-direction:column}
+  .night{left:-20%;right:-20%;top:calc(var(--h) - 3svh);border-radius:50% / 54px;box-shadow:0 0 34px 10px var(--night)}
+  .flow{display:contents}
+  .hero,.step{position:relative;z-index:3}
+  .hero{order:0;display:block;min-height:0;padding:124px var(--gutter) 40px}
+  .stageLayer{order:1;align-self:stretch;display:block;top:var(--bar);height:auto;z-index:4;padding:10px var(--gutter) 14px;pointer-events:auto}
+  .stageLayer.stuck{background:linear-gradient(var(--night) 90%,#14122f00)}
+  .stage{transform:none}
+  .win{--fs:clamp(7.5px,1.02vh,11px)}
+  .view{height:clamp(200px,31svh,300px)}
+  .c-log{height:52px}
+  .step,.step:last-of-type{order:2;min-height:70svh;justify-content:flex-start;padding:38px var(--gutter) 30px}
+  .step:last-of-type{padding-bottom:24svh}
+  #etape-1{margin-top:0}
+  .pair,.pair.flip{grid-template-columns:1fr}
+  .pair.flip .shot{order:2}
+  .shot{--fs:clamp(8px,2.2vw,12.5px)}
+  .contact{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .navigation{display:none}
+  .headerActions{margin-left:auto;gap:6px}
+  .header.past .workspaceLink{display:none}
+}
+@media (max-width:560px){
+  .brand img{width:44px;height:44px}
+  .brand>span{font-size:25px}
+  .workspaceLink{padding:0 12px;gap:10px}
+  .header .primary{padding:0 12px;gap:8px;font-size:13.5px}
+  .heroDescription{font-size:17px}
+  .heroActions{flex-direction:column;gap:6px}
+  .askLine{height:auto;flex-wrap:wrap;padding:6px}
+  .proto{padding-left:12px}
+  .askLine input{height:48px}
+  .ghost{left:18px;top:30px}
+  .askGo{width:100%;margin:6px 0 0;justify-content:center}
+  .form{grid-template-columns:1fr}
+  .note{gap:0;padding:4px;font-size:0}
+  .note b{font-size:11px}
+  .n-con{left:calc(100% + 54px)}
+  .c-head em{display:none}
+  .d-cols{grid-template-columns:minmax(0,1fr)}
+  .d-list{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body[data-motion="paused"] *,body[data-motion="paused"] *::before,body[data-motion="paused"] *::after{animation:none!important;transition:none!important}
+body[data-motion="paused"] .ghost u{display:none}
+@media (forced-colors:active){.hero h1 .accent{background:none;-webkit-text-fill-color:CanvasText}}
+</style>
+</head>
+<body data-motion="running">
+<div class="page" id="page">
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="art" id="art" aria-hidden="true"></div>
+
+<header class="header" id="header" data-tone="light">
+  <a class="brand" href="#contenu" aria-label="a11ya — accueil"><img src="allya-128.png" alt="" width="50" height="50"><span>a11ya<i>.</i></span></a>
+  <nav class="navigation" aria-label="Navigation principale">
+    <a href="#etape-1" data-center>La démonstration</a>
+    <a href="#resultat">Ce que vous recevez</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="headerActions">
+    <button class="iconButton" type="button" id="motion" aria-label="Mettre en pause les animations" title="Mettre en pause les animations"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+    <a class="workspaceLink" href="https://a11ya.eu/fr/workspace">Mon espace<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7L7 17M8 7h9v9"/></svg></a>
+    <button class="primary" type="button" data-open>Confier une page<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7L7 17M8 7h9v9"/></svg></button>
+  </div>
+</header>
+
+<main id="contenu" data-open="false">
+<div class="scene" id="scene">
+  <div class="night" id="night"></div>
+
+  <div class="stageLayer" id="layer">
+    <div class="stage" id="stage">
+      <p class="sr-only">Illustration : Allya pilote un navigateur sur une page d’exemple, « Vos documents ». Son curseur se déplace d’élément en élément et son journal consigne chaque action décrite dans le texte.</p>
+      <div class="win" id="win" data-step="0" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><span id="address">portail.example/documents</span><b>200 %</b><em><img src="allya-128.png" alt="">Piloté par Allya</em></div>
+        <div class="view" id="view">
+          <div class="mock">
+            <div class="m-top"><b>P</b><strong>PORTAIL</strong><span data-k="1">Documents</span><span data-k="2">Assistance</span><span id="m-last">Mon compte</span></div>
+            <div class="m-body">
+              <p class="m-crumb" id="m-crumb"><i class="chip bad">2,9:1</i><span class="note n-con"><b>3.2</b>Contraste insuffisant</span></p>
+              <p class="m-h" id="m-h">Vos documents<i class="chip">15,6:1</i></p>
+              <p class="m-p" id="m-p">Retrouvez les documents de votre organisation.<i class="chip">7,7:1</i></p>
+              <div class="m-search"><span data-k="3">Rechercher un document</span><span data-k="4">Filtrer</span></div>
+              <ul class="m-docs">
+                <li><i class="fi"></i><span class="fn">Attestation annuelle<small>2026 · PDF</small></span><span class="dl" data-k="5"><svg viewBox="0 0 14 14"><path d="M7 1.5v7M4 6l3 3 3-3M2.5 12h9"/></svg><span class="note n-link"><b>6.2</b>Lien sans intitulé</span></span></li>
+                <li><i class="fi"></i><span class="fn">Conditions du service<small>2026 · PDF</small></span><span class="dl" data-k="6"><svg viewBox="0 0 14 14"><path d="M7 1.5v7M4 6l3 3 3-3M2.5 12h9"/></svg></span></li>
+                <li><i class="fi"></i><span class="fn">Guide de vos démarches<small>2026 · PDF</small></span><span class="dl" data-k="7"><svg viewBox="0 0 14 14"><path d="M7 1.5v7M4 6l3 3 3-3M2.5 12h9"/></svg></span></li>
+              </ul>
+            </div>
+          </div>
+          <span class="note n-zoom"><b>10.4</b>Menu coupé à 200 %</span>
+          <div class="wait"><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="agent" id="agent"><b><img src="allya-128.png" alt="">Allya</b></span>
+        </div>
+        <div class="console">
+          <p class="c-head"><img src="allya-128.png" alt=""><b>Allya</b><span id="status">est prête</span><em>journal</em></p>
+          <ol class="c-log" id="clog"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow">
+    <section class="hero" id="produit" data-step="0" aria-labelledby="titre">
+      <div class="heroContent" id="hero-content">
+        <h1 id="titre"><span>La grille RGAA</span><span class="accent">se remplit toute seule.</span></h1>
+        <p class="heroDescription"><strong>Allya est une agente d’audit.</strong> Confiez-lui une page : elle l’ouvre, la parcourt et la vérifie seule, avec la méthode d’un expert RGAA, et joint la preuve de chaque verdict.</p>
+        <div class="cta" id="cta">
+          <div class="heroActions" id="actions">
+            <button class="primary" type="button" id="open" data-open>Confier une page à Allya<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7L7 17M8 7h9v9"/></svg></button>
+            <a class="explore" href="#etape-1" data-center>La voir travailler<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M18 13l-6 6-6-6"/></svg></a>
+          </div>
+          <form class="ask" id="ask" hidden novalidate>
+            <div class="askLine" id="line">
+              <span class="proto" aria-hidden="true">https://</span>
+              <label class="sr-only" for="url">Adresse de la page à confier à Allya</label>
+              <input id="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" aria-describedby="read">
+              <span class="ghost" aria-hidden="true"><i>https://</i><b id="ghost"></b><u></u></span>
+              <button class="askGo" type="submit">Lancer l’audit<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+            <p class="read" id="read">Collez l’adresse d’une page, ou essayez avec l’exemple.</p>
+            <p class="askTools"><button type="button" id="sample">Essayer avec <code>portail.example/documents</code></button><button type="button" id="cancel">Annuler</button></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="sr-only">Allya au travail : une démonstration en trois temps</h2>
+    <article class="step" id="etape-1" data-step="1">
+      <p class="n">1 / 3</p>
+      <h3>Elle prend le clavier</h3>
+      <p>Allya parcourt la page à la touche Tab, comme le ferait un auditeur, et note chaque arrêt. Sept arrêts, dont trois liens de téléchargement qui n’annoncent rien.</p>
+      <p class="ruling"><b>6.2</b><span>Non conforme</span></p>
+    </article>
+    <article class="step" id="etape-2" data-step="2">
+      <p class="n">2 / 3</p>
+      <h3>Elle mesure les contrastes</h3>
+      <p>Chaque texte est mesuré contre son fond réel. Le fil d’Ariane sort à 2,9:1, pour 4,5:1 requis.</p>
+      <p class="ruling"><b>3.2</b><span>Non conforme</span></p>
+    </article>
+    <article class="step" id="etape-3" data-step="3">
+      <p class="n">3 / 3</p>
+      <h3>Elle agrandit le texte</h3>
+      <p>Elle le double, puis regarde ce qui tient. Le contenu reste lisible, le menu sort du cadre.</p>
+      <p class="ruling"><b>10.4</b><span>Non conforme</span></p>
+    </article>
+  </div>
+</div>
+
+<section class="gets" id="resultat" aria-labelledby="titre-resultat">
+  <h2 id="titre-resultat">Ce que vous recevez</h2>
+  <p>À la fin de la session, Allya range son travail dans votre espace.</p>
+
+  <div class="pair">
+    <div>
+      <h3>Chaque constat, rédigé et prouvé</h3>
+      <p>Elle écrit le constat elle-même : le code en cause, la manière de le reproduire, la correction. Un auditeur peut tout relire et tout contester.</p>
+      <p class="sr-only">Exemple : critère 6.2, non conforme. Le lien de téléchargement n’a pas d’intitulé ; un lecteur d’écran annonce « lien » sans dire ce qu’il télécharge. Correction proposée : ajouter l’intitulé « Télécharger l’attestation annuelle (PDF) ».</p>
+    </div>
+    <div class="shot" id="shot-finding" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><span>a11ya.eu/fr/workspace</span></div>
+      <div class="desk">
+        <div class="d-rail"><img src="allya-128.png" alt=""><i></i><i class="on"></i><i></i></div>
+        <div class="d-main">
+          <p class="d-top"><span>Résultats ›<strong>portail.example/documents</strong></span><span class="d-tabs"><i class="on">Constats <b>9</b></i><i>Grille</i></span></p>
+          <div class="d-cols">
+            <ul class="d-list">
+              <li class="on"><b>6.2</b><span>Lien sans intitulé</span><small>3 éléments</small></li>
+              <li><b>3.2</b><span>Contraste insuffisant</span><small>1 élément</small></li>
+              <li><b>10.4</b><span>Menu coupé à 200 %</span><small>1 élément</small></li>
+              <li class="more">6 autres constats</li>
+            </ul>
+            <div class="d-detail">
+              <p class="d-tags"><b>6.2</b><span>Non conforme</span><i>Thématique 6 · Liens</i></p>
+              <p class="d-title">Le lien de téléchargement n’a pas d’intitulé.</p>
+              <p class="d-impact">Un lecteur d’écran annonce « lien », sans dire ce qu’il télécharge.</p>
+              <div class="d-code">
+                <p>Code en cause et correction <span>ul.documents › li:first-child › a</span></p>
+                <div><span class="l issue"><span class="k">&lt;a</span> href=<span class="s">"attestation-2026.pdf"</span><span class="k">&gt;</span></span><span class="l issue">  <span class="k">&lt;svg</span> aria-hidden=<span class="s">"true"</span><span class="k">&gt;</span>…<span class="k">&lt;/svg&gt;</span></span><span class="l add">  <span class="k">&lt;span</span> class=<span class="s">"sr-only"</span><span class="k">&gt;</span></span><span class="l add">    Télécharger l’attestation annuelle (PDF)</span><span class="l add">  <span class="k">&lt;/span&gt;</span></span><span class="l issue"><span class="k">&lt;/a&gt;</span></span></div>
+              </div>
+              <p class="d-foot"><b>Reproduire :</b> trois fois Tab depuis le haut de la page, puis écouter le nom annoncé.</p>
+              <p class="d-foot"><b>Attendu :</b> un intitulé qui décrit la destination du lien.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pair flip">
+    <div class="shot" id="shot-grid" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><span>a11ya.eu/fr/workspace</span></div>
+      <div class="desk">
+        <div class="d-rail"><img src="allya-128.png" alt=""><i></i><i class="on"></i><i></i></div>
+        <div class="d-main">
+          <p class="d-top"><span>Résultats ›<strong>portail.example/documents</strong></span><span class="d-tabs"><i>Constats <b>9</b></i><i class="on">Grille</i></span></p>
+          <div class="d-grid">
+            <p class="g-rate"><strong><span id="rate">87</span>&nbsp;%</strong><span>de conformité<br>61 critères sur 70 applicables</span></p>
+            <div class="sky" id="sky"></div>
+            <ul class="legend">
+              <li><i class="cell on" data-s="c"></i><span><b>61</b> conformes</span></li>
+              <li><i class="cell on" data-s="n"></i><span><b>9</b> non conformes</span></li>
+              <li><i class="cell on" data-s="a"></i><span><b>36</b> non applicables</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3>La grille, remplie</h3>
+      <p>Les 106 critères du RGAA, chacun avec son verdict. Vous l’exportez en .ods, avec le rapport en .pdf et les constats en .csv.</p>
+      <p class="sr-only">Grille de démonstration : 106 critères répartis en 13 thématiques, dont 61 conformes, 9 non conformes et 36 non applicables, soit 87 % de conformité.</p>
+      <p class="fine"><a href="https://accessibilite.numerique.gouv.fr/methode/">RGAA&nbsp;4.1.2</a>, <a href="https://labs.etsi.org/rep/HF/en301549">EN&nbsp;301&nbsp;549</a>, <a href="https://www.w3.org/TR/WCAG22/">WCAG&nbsp;2.2</a>. Allya travaille dans notre cloud, dans le vôtre ou sur vos machines.</p>
+    </div>
+  </div>
+</section>
+
+<div class="after">
+  <section class="closing" id="fin" aria-labelledby="titre-fin">
+    <h2 id="titre-fin">Une adresse suffit pour commencer.</h2>
+    <button class="primary" type="button" data-open>Confier une page à Allya<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7L7 17M8 7h9v9"/></svg></button>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="titre-contact">
+    <div>
+      <h2 id="titre-contact">Parlons de votre audit.</h2>
+      <p>Un site entier, une intégration à vos outils ou un déploiement sur vos machines : écrivez-nous.</p>
+    </div>
+    <form class="form" id="form" novalidate>
+      <div>
+        <label for="c-mail">Adresse e-mail</label>
+        <input id="c-mail" type="email" autocomplete="email" required aria-describedby="c-mail-err">
+        <p class="err" id="c-mail-err"></p>
+      </div>
+      <div>
+        <label for="c-site">Site web <span>(facultatif)</span></label>
+        <input id="c-site" type="text" inputmode="url" autocomplete="url">
+        <p class="err"></p>
+      </div>
+      <div class="wide">
+        <label for="c-text">Votre message</label>
+        <textarea id="c-text" required aria-describedby="c-text-err"></textarea>
+        <p class="err" id="c-text-err"></p>
+      </div>
+      <div class="wide formEnd">
+        <button class="primary" type="submit">Envoyer<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p id="form-note" role="status">Vos données servent à vous répondre. <a href="https://a11ya.eu/fr/privacy">Confidentialité</a></p>
+      </div>
+    </form>
+  </section>
+
+  <footer class="footer">
+    <div class="footerLeft">
+      <a class="brand" href="#contenu" aria-label="a11ya — haut de page"><img src="allya-128.png" alt="" width="40" height="40"><span>a11ya<i>.</i></span></a>
+      <span>© 2026 a11ya</span>
+    </div>
+    <nav aria-label="Pied de page">
+      <a href="./" hreflang="fr" lang="fr" aria-current="page">Français</a>
+      <a href="https://a11ya.eu/en" hreflang="en" lang="en">English</a>
+      <a href="https://a11ya.eu/fr/workspace">Mon espace</a>
+      <a href="https://a11ya.eu/fr/privacy">Confidentialité</a>
+    </nav>
+  </footer>
+</div>
+</main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = window.matchMedia('(max-width: 980px)');
+  const body = document.body;
+  const page = $('#page');
+  const main = $('#contenu');
+  const sleep = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+  const still = () => body.dataset.motion === 'paused';
+  const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+  const smooth = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
+  const mix = (a, b, t) => a + (b - a) * t;
+  const top = element => element.getBoundingClientRect().top + window.scrollY;
+
+  /* ---------- Animations : un interrupteur pour toute la page ---------- */
+  const motion = $('#motion');
+  let pausedByUser = false;
+  const onMotion = [];
+  function applyMotion() {
+    const paused = pausedByUser || reducedQuery.matches;
+    body.dataset.motion = paused ? 'paused' : 'running';
+    const label = reducedQuery.matches ? 'Animations réduites selon vos préférences' : paused ? 'Activer les animations' : 'Mettre en pause les animations';
+    motion.setAttribute('aria-label', label);
+    motion.title = label;
+    motion.disabled = reducedQuery.matches;
+    $('path', motion).setAttribute('d', paused ? 'M7 5l12 7-12 7z' : 'M8 5v14M16 5v14');
+    onMotion.forEach(listener => listener(paused));
+  }
+  motion.addEventListener('click', () => { pausedByUser = !pausedByUser; applyMotion(); });
+  reducedQuery.addEventListener('change', applyMotion);
+
+  /* ---------- Repères de mise en page, partagés par la scène et par les lignes ---------- */
+  const scene = $('#scene');
+  const hero = $('#produit');
+  const header = $('#header');
+  const night = $('#night');
+  const layer = $('#layer');
+  const stage = $('#stage');
+  let geometry = null;
+  function measure() {
+    scene.style.setProperty('--h', `${hero.offsetHeight}px`);
+    const content = $('#hero-content').getBoundingClientRect();
+    const middle = element => top(element) + element.offsetHeight / 2;
+    geometry = {
+      width: page.clientWidth,
+      vh: window.innerHeight,
+      rest: layer.getBoundingClientRect().left + stage.offsetLeft + stage.offsetWidth / 2,
+      stageWidth: stage.offsetWidth,
+      stageHeight: stage.offsetHeight,
+      ctaBottom: top($('#cta')) + $('#cta').offsetHeight,
+      heroAction: top($('#cta')) + 60,
+      heroX: content.left + content.width / 2,
+      heroY: content.top + window.scrollY + content.height * 0.44,
+      heroHeight: content.height,
+      nightTop: top(night),
+      nightBottom: top(night) + night.offsetHeight,
+      steps: [1, 2, 3].map(n => middle($(`#etape-${n}`))),
+      shots: [$('#shot-finding'), $('#shot-grid')].map(element => { const box = element.getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + window.scrollY + box.height / 2, w: box.width, h: box.height }; }),
+      end: top($('#fin')) - 30,
+    };
+  }
+
+  /* ---------- Les lignes : un seul dessin continu, posé dans la page ---------- */
+  const art = $('#art');
+  const TILE = 900;
+  let model = null;
+  let tiles = [];
+  let clock = 0;
+  // Courbe de Catmull-Rom centripète : pas de boucle quand les points de passage sont inégalement espacés.
+  function spline(points, density) {
+    const out = [];
+    const gap = (p, q) => Math.max(1e-3, Math.sqrt(Math.hypot(q.x - p.x, q.y - p.y)));
+    for (let k = 0; k < points.length - 3; k += 1) {
+      const [a, b, c, d] = [points[k], points[k + 1], points[k + 2], points[k + 3]];
+      const t0 = 0, t1 = t0 + gap(a, b), t2 = t1 + gap(b, c), t3 = t2 + gap(c, d);
+      const count = Math.max(2, Math.round(Math.hypot(c.x - b.x, c.y - b.y) / density));
+      for (let step = 0; step < count; step += 1) {
+        const u = step / count;
+        const t = t1 + (t2 - t1) * u;
+        const blend = (p, q, from, to) => ({ x: (to - t) / (to - from) * p.x + (t - from) / (to - from) * q.x, y: (to - t) / (to - from) * p.y + (t - from) / (to - from) * q.y });
+        const a1 = blend(a, b, t0, t1), a2 = blend(b, c, t1, t2), a3 = blend(c, d, t2, t3);
+        const b1 = blend(a1, a2, t0, t2), b2 = blend(a2, a3, t1, t3);
+        const point = blend(b1, b2, t1, t2);
+        out.push({ x: point.x, y: point.y, r: Math.max(0, mix(b.r, c.r, smooth(u))) });
+      }
+    }
+    return out;
+  }
+  function compose() {
+    const g = geometry;
+    const mobile = narrow.matches;
+    const W = g.width;
+    const thick = clamp(W * 0.082, 44, 118);
+    const rx = clamp(W * (mobile ? 0.66 : 0.455), 240, 700);
+    const ry = clamp(g.heroHeight * 0.5 + (mobile ? 70 : 150), 220, 450);
+    const lean = -0.12, cos = Math.cos(lean), sin = Math.sin(lean);
+    const ring = angle => { const ex = rx * Math.cos(angle), ey = ry * Math.sin(angle); return { x: g.heroX + ex * cos - ey * sin, y: g.heroY + ex * sin + ey * cos }; };
+    const points = [];
+    // La couronne : un anneau autour du titre, parcouru une fois.
+    const from = 1.34, to = Math.PI * 2 - 0.3, count = 66;
+    for (let k = 0; k <= count; k += 1) points.push({ ...ring(mix(from, to, k / count)), r: thick * smooth(k / 16) });
+    if (mobile) {
+      // Téléphone : la couronne se referme en pointe avant la démonstration.
+      points.push({ x: W * 0.84, y: g.heroY + ry + 40, r: thick * 0.5 }, { x: W * 0.6, y: g.nightTop - 70, r: thick * 0.16 }, { x: W * 0.5, y: g.nightTop - 24, r: 0 });
+    } else {
+      // La branche : elle descend derrière le navigateur, s'ouvre à chaque temps de la démonstration,
+      // passe derrière les deux vues de l'espace de travail, puis s'effile avant les deux dernières sections.
+      const x = g.rest, w = g.stageWidth;
+      const [s1, s2, s3] = g.steps;
+      const [a, b] = g.shots;
+      points.push(
+        { x: Math.min(W - thick * 0.9, g.heroX + rx * 1.02), y: g.heroY + ry * 0.42, r: thick * 0.92 },
+        { x: x + w * 0.24, y: g.nightTop + g.vh * 0.16, r: thick * 0.62 },
+        { x: x - w * 0.16, y: s1, r: thick * 1.02 },
+        { x: x + w * 0.22, y: (s1 + s2) / 2, r: thick * 0.5 },
+        { x: x - w * 0.14, y: s2, r: thick * 1.02 },
+        { x: x + w * 0.2, y: (s2 + s3) / 2, r: thick * 0.5 },
+        { x: x - w * 0.12, y: s3, r: thick * 1.02 },
+        { x: x + w * 0.14, y: g.nightBottom - g.vh * 0.1, r: thick * 0.55 },
+        { x: a.x + a.w * 0.2, y: a.y - a.h * 0.42, r: thick * 0.8 },
+        { x: a.x - a.w * 0.1, y: a.y + a.h * 0.3, r: thick * 1.0 },
+        { x: b.x + b.w * 0.3, y: b.y - b.h * 0.3, r: thick * 0.9 },
+        { x: b.x - b.w * 0.12, y: b.y + b.h * 0.34, r: thick * 0.78 },
+        { x: mix(b.x, W / 2, 0.6), y: mix(b.y + b.h / 2, g.end, 0.55), r: thick * 0.3 },
+        { x: W / 2, y: g.end, r: 0 },
+      );
+    }
+    const last = points[points.length - 1];
+    const samples = spline([points[0], ...points, last, last], 9);
+    let length = 0;
+    samples.forEach((sample, k) => {
+      const before = samples[Math.max(0, k - 1)], after = samples[Math.min(samples.length - 1, k + 1)];
+      const dx = after.x - before.x, dy = after.y - before.y, norm = Math.hypot(dx, dy) || 1;
+      if (k) length += Math.hypot(sample.x - samples[k - 1].x, sample.y - samples[k - 1].y);
+      sample.nx = -dy / norm; sample.ny = dx / norm; sample.s = length;
+    });
+    const total = mobile ? 30 : 46;
+    const strands = Array.from({ length: total }, (_, k) => {
+      const phi = k / total * Math.PI * 2;
+      const shade = (Math.sin(phi) + 1) / 2;
+      return { phi, shade, alpha: 0.11 + shade * 0.22, width: shade > 0.7 ? 0.9 : 0.65, bucket: Math.min(3, Math.floor(shade * 4)) };
+    });
+    const height = Math.ceil(Math.max(...samples.map(sample => sample.y)) + thick + 20);
+    return { samples, strands, height, darkTop: g.nightTop, darkBottom: g.nightBottom };
+  }
+  function drawTile(tile) {
+    const { context } = tile;
+    context.clearRect(0, 0, tile.width, TILE);
+    const { samples, strands } = model;
+    for (const strand of strands) {
+      context.beginPath();
+      for (const [start, end] of tile.runs) {
+        for (let k = start; k <= end; k += 1) {
+          const sample = samples[k];
+          const theta = strand.phi + 0.3 * Math.sin(sample.s / 520 + strand.phi) + clock * 0.06;
+          const radius = sample.r * (1 + Math.sin(sample.s / 210 + strand.phi * 2 + clock * 0.42) * 0.05);
+          const side = radius * Math.cos(theta), depth = radius * Math.sin(theta);
+          const x = sample.x + sample.nx * side + depth * 0.22;
+          const y = sample.y + sample.ny * side - depth * 0.6 - tile.top;
+          if (k === start) context.moveTo(x, y); else context.lineTo(x, y);
+        }
+      }
+      context.globalAlpha = strand.alpha * 0.72;
+      context.lineWidth = strand.width;
+      context.strokeStyle = tile.inks[strand.bucket];
+      context.stroke();
+    }
+  }
+  function paint(all) { tiles.forEach(tile => { if (all || tile.visible) drawTile(tile); }); }
+  function build() {
+    model = compose();
+    art.style.height = `${model.height}px`;
+    art.replaceChildren();
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const width = geometry.width;
+    const feather = 70;
+    tiles = Array.from({ length: Math.ceil(model.height / TILE) }, (_, index) => {
+      const canvas = document.createElement('canvas');
+      const tileTop = index * TILE;
+      canvas.style.top = `${tileTop}px`;
+      canvas.style.height = `${TILE}px`;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(TILE * ratio);
+      const context = canvas.getContext('2d');
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      // Encre : violette sur le papier, claire sur la nuit, selon la hauteur dans la page.
+      const inks = [0, 1, 2, 3].map(bucket => {
+        const shade = (bucket + 0.5) / 4;
+        const light = `rgb(${Math.round(78 + shade * 23)},${Math.round(87 + shade * 24)},${Math.round(169 + shade * 34)})`;
+        const bright = `rgb(${Math.round(150 + shade * 40)},${Math.round(148 + shade * 42)},${Math.round(236 + shade * 19)})`;
+        const gradient = context.createLinearGradient(0, -tileTop, 0, model.height - tileTop);
+        const stop = y => clamp(y / model.height);
+        gradient.addColorStop(0, light);
+        gradient.addColorStop(stop(model.darkTop - feather), light);
+        gradient.addColorStop(stop(model.darkTop + feather), bright);
+        gradient.addColorStop(stop(model.darkBottom - feather), bright);
+        gradient.addColorStop(stop(model.darkBottom + feather), light);
+        gradient.addColorStop(1, light);
+        return gradient;
+      });
+      // Seuls les tronçons qui traversent cette tuile sont tracés.
+      const runs = [];
+      let open = -1;
+      model.samples.forEach((sample, k) => {
+        const inside = sample.y > tileTop - 190 && sample.y < tileTop + TILE + 190;
+        if (inside && open < 0) open = Math.max(0, k - 1);
+        if (!inside && open >= 0) { runs.push([open, k]); open = -1; }
+      });
+      if (open >= 0) runs.push([open, model.samples.length - 1]);
+      art.append(canvas);
+      return { canvas, context, top: tileTop, width, runs, inks, visible: false };
+    });
+    paint(true);
+    watchTiles();
+  }
+  let tileWatcher = null;
+  function watchTiles() {
+    if (tileWatcher) tileWatcher.disconnect();
+    tileWatcher = new IntersectionObserver(entries => entries.forEach(entry => {
+      const tile = tiles.find(item => item.canvas === entry.target);
+      if (!tile) return;
+      tile.visible = entry.isIntersecting;
+      if (tile.visible) { drawTile(tile); breathe(); }
+    }), { rootMargin: '300px 0px' });
+    tiles.forEach(tile => tileWatcher.observe(tile.canvas));
+  }
+  // Les lignes respirent lentement, et seulement quand la page est immobile : rien ne bouge pendant le défilement.
+  let frame = 0, lastTime = 0, scrolling = false, scrollTimer = 0;
+  function tick(now) {
+    frame = 0;
+    if (still() || scrolling || document.hidden || !tiles.some(tile => tile.visible)) return;
+    if (now - lastTime >= 50) { clock += Math.min(now - lastTime, 90) / 1000 * 0.5; lastTime = now; paint(false); }
+    frame = window.requestAnimationFrame(tick);
+  }
+  function breathe() { if (!frame && !still() && !scrolling && !document.hidden) { lastTime = performance.now(); frame = window.requestAnimationFrame(tick); } }
+  window.addEventListener('scroll', () => { scrolling = true; window.clearTimeout(scrollTimer); scrollTimer = window.setTimeout(() => { scrolling = false; breathe(); }, 220); }, { passive: true });
+  document.addEventListener('visibilitychange', breathe);
+  onMotion.push(paused => { if (!paused) breathe(); });
+
+  /* ---------- Le navigateur qu'Allya pilote ---------- */
+  const win = $('#win');
+  const view = $('#view');
+  const address = $('#address');
+  const agent = $('#agent');
+  const status = $('#status');
+  const clog = $('#clog');
+  let current = -1;
+  let typed = null;
+  let take = 0;
+
+  function note(tool, value, bad) {
+    const item = document.createElement('li');
+    if (bad) item.className = 'bad';
+    const label = document.createElement('i'); label.textContent = tool;
+    const line = document.createElement('span'); line.textContent = value;
+    item.append(label, line);
+    if (!still()) item.classList.add('new');
+    clog.append(item);
+    while (clog.children.length > 3) clog.firstElementChild.remove();
+  }
+  function aim(element, bad) {
+    const frameBox = view.getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    const scale = frameBox.width / view.offsetWidth || 1;
+    const left = (box.left - frameBox.left) / scale - 4;
+    const topEdge = (box.top - frameBox.top) / scale - 4;
+    agent.style.left = `${left.toFixed(1)}px`;
+    agent.style.top = `${topEdge.toFixed(1)}px`;
+    agent.style.width = `${(box.width / scale + 8).toFixed(1)}px`;
+    agent.style.height = `${(box.height / scale + 8).toFixed(1)}px`;
+    agent.classList.toggle('low', topEdge < 26);
+    agent.classList.toggle('bad', Boolean(bad));
+    agent.classList.add('on');
+  }
+  const stop = n => $(`[data-k="${n}"]`, win);
+  const ACTS = {
+    1: {
+      doing: 'parcourt la page au clavier', done: 'a relevé 6.2 : trois liens sans intitulé',
+      acts: [
+        [() => stop(1), 'Tab', 'lien « Documents »'],
+        [() => stop(2), 'Tab', 'lien « Assistance »'],
+        [() => stop(3), 'Tab', 'champ « Rechercher un document »'],
+        [() => stop(4), 'Tab', 'bouton « Filtrer »'],
+        [() => stop(5), 'Tab', 'lien, nom accessible vide', true],
+        [() => stop(6), 'Tab', 'lien, nom accessible vide', true],
+        [() => stop(7), 'Tab', 'lien, nom accessible vide', true],
+      ],
+      rest: () => stop(5),
+    },
+    2: {
+      doing: 'mesure les contrastes', done: 'a relevé 3.2 : contraste insuffisant',
+      acts: [
+        [() => $('#m-h'), 'mesure', '« Vos documents » 15,6:1'],
+        [() => $('#m-p'), 'mesure', 'texte d’introduction 7,7:1'],
+        [() => $('#m-crumb'), 'mesure', 'fil d’Ariane 2,9:1, seuil 4,5:1', true],
+      ],
+      rest: () => $('#m-crumb'),
+    },
+    3: {
+      doing: 'agrandit le texte à 200 %', done: 'a relevé 10.4 : menu coupé',
+      acts: [
+        [null, 'zoom', 'texte × 2'],
+        [() => $('#m-last'), 'relevé', 'menu coupé, sans défilement', true],
+      ],
+      rest: () => $('#m-last'),
+    },
+  };
+  function idle() {
+    const mine = typed && current === 0 && main.dataset.open === 'true';
+    win.classList.toggle('yours', Boolean(mine));
+    address.textContent = mine ? typed : 'portail.example/documents';
+    status.textContent = mine ? 'attend votre page' : 'est prête';
+    clog.replaceChildren();
+    note('session', 'navigateur ouvert');
+    note('page', mine ? `en attente : ${typed}` : 'portail.example/documents chargée');
+  }
+  async function perform(step) {
+    const mine = ++take;
+    $$('.seen', win).forEach(element => element.classList.remove('seen'));
+    delete win.dataset.found;
+    agent.classList.remove('on', 'bad');
+    win.classList.remove('yours');
+    address.textContent = 'portail.example/documents';
+    if (step === 0) { idle(); return; }
+    const script = ACTS[step];
+    const quick = still();
+    status.textContent = script.doing;
+    clog.replaceChildren();
+    if (!quick) await sleep(step === 3 ? 250 : 420);
+    for (const [target, tool, line, bad] of script.acts) {
+      if (mine !== take) return;
+      const element = target ? target() : null;
+      if (element) { aim(element, bad); element.classList.add('seen'); }
+      note(tool, line, bad);
+      if (!quick) await sleep(target ? 430 : 950);
+    }
+    if (mine !== take) return;
+    win.dataset.found = step;
+    status.textContent = script.done;
+    aim(script.rest(), true);
+  }
+  function setStep(next) {
+    if (next === current) return;
+    current = next;
+    win.dataset.step = next;
+    perform(next);
+  }
+  onMotion.push(() => { if (current > 0) perform(current); });
+
+  function place() {
+    if (!geometry) return;
+    const g = geometry;
+    const y = window.scrollY;
+    const bar = header.offsetHeight;
+    if (narrow.matches) {
+      layer.classList.toggle('stuck', layer.getBoundingClientRect().top <= bar + 1);
+    } else {
+      const p = smooth(y / (g.vh * 0.9));
+      const side = smooth(y / (g.vh * 0.58));
+      const start = 0.9;
+      const restTop = bar + (g.vh - bar - g.stageHeight) / 2;
+      const startTop = Math.max(g.ctaBottom + 26, g.vh * 0.6) - (1 - start) * g.stageHeight / 2;
+      stage.style.setProperty('--tx', `${((1 - side) * (window.innerWidth / 2 - g.rest)).toFixed(1)}px`);
+      stage.style.setProperty('--ty', `${((1 - p) * (startTop - restTop)).toFixed(1)}px`);
+      stage.style.setProperty('--sc', (start + (1 - start) * p).toFixed(4));
+    }
+    const mid = y + bar / 2;
+    header.dataset.tone = mid > g.nightTop + 50 && mid < g.nightBottom - 50 ? 'dark' : 'light';
+    header.classList.toggle('scrolled', y > 6);
+    header.classList.toggle('past', y + bar > g.heroAction);
+  }
+  let queued = false;
+  window.addEventListener('scroll', () => { if (queued) return; queued = true; window.requestAnimationFrame(() => { queued = false; place(); }); }, { passive: true });
+
+  const steps = $$('[data-step]', $('.flow'));
+  let watcher = null;
+  function watch() {
+    if (watcher) watcher.disconnect();
+    watcher = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) setStep(Number(entry.target.dataset.step)); }), { rootMargin: narrow.matches ? '-74% 0px -20% 0px' : '-49% 0px -49% 0px' });
+    steps.forEach(step => watcher.observe(step));
+  }
+  function centre(target) {
+    const box = target.getBoundingClientRect();
+    const bar = header.offsetHeight;
+    const offset = narrow.matches ? window.innerHeight * 0.58 : bar / 2 + (window.innerHeight - box.height) / 2;
+    window.scrollTo({ top: window.scrollY + box.top - offset, behavior: still() ? 'auto' : 'smooth' });
+  }
+  $$('[data-center]').forEach(link => link.addEventListener('click', event => {
+    const target = $(link.getAttribute('href'));
+    if (!target) return;
+    event.preventDefault();
+    centre(target);
+  }));
+
+  let layoutTimer = 0;
+  function layout() { measure(); place(); build(); }
+  function relayout() { window.clearTimeout(layoutTimer); layoutTimer = window.setTimeout(layout, 140); }
+  window.addEventListener('resize', relayout);
+  narrow.addEventListener('change', () => { stage.style.cssText = ''; layout(); watch(); });
+
+  /* ---------- La grille se remplit, une fois, quand elle arrive à l'écran ---------- */
+  const THEMES = ['nccaaccca', 'aa', 'cnc', 'a'.repeat(13), 'aaacccca', 'cn', 'ccccc', 'ccccccaaca', 'ncca', 'cccnccncccccaa', 'ncccaaaacncac', 'cccccccncac', 'acccccaccccc'];
+  const cells = [];
+  const total = { c: 0, n: 0, a: 0 };
+  THEMES.forEach((statuses, index) => {
+    const column = document.createElement('div');
+    const stack = document.createElement('div'); stack.className = 'cells';
+    [...statuses].forEach(code => { const cell = document.createElement('i'); cell.className = 'cell'; cell.dataset.s = code; stack.append(cell); cells.push(cell); total[code] += 1; });
+    const label = document.createElement('div'); label.className = 'lab'; label.textContent = index + 1;
+    column.append(stack, label);
+    $('#sky').append(column);
+  });
+  const rate = $('#rate');
+  const percent = Math.round(100 * total.c / (total.c + total.n));
+  let filled = false;
+  async function fill() {
+    if (filled) return;
+    filled = true;
+    if (still()) { cells.forEach(cell => cell.classList.add('on')); rate.textContent = percent; return; }
+    rate.textContent = '0';
+    let conform = 0, applicable = 0;
+    for (const cell of cells) {
+      cell.classList.add('on');
+      if (cell.dataset.s !== 'a') { applicable += 1; if (cell.dataset.s === 'c') conform += 1; rate.textContent = Math.round(100 * conform / applicable); }
+      await sleep(still() ? 0 : 14);
+    }
+    rate.textContent = percent;
+  }
+  new IntersectionObserver((entries, observer) => { if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); fill(); } }, { threshold: 0.45 }).observe($('#shot-grid'));
+
+  /* ---------- « Confier une page à Allya » : le champ s'ouvre dans la première section ---------- */
+  const actions = $('#actions');
+  const ask = $('#ask');
+  const line = $('#line');
+  const input = $('#url');
+  const read = $('#read');
+  const ghost = $('#ghost');
+  const openButton = $('#open');
+  function swap(change) {
+    if (document.startViewTransition && !still()) {
+      const transition = document.startViewTransition(change);
+      transition.ready.catch(() => {});
+      transition.updateCallbackDone.catch(() => {});
+      return transition.finished.catch(() => {});
+    }
+    change();
+    return Promise.resolve();
+  }
+  const text = value => document.createTextNode(value);
+  const strong = value => { const node = document.createElement('b'); node.textContent = value; return node; };
+  const key = value => { const node = document.createElement('kbd'); node.textContent = value; return node; };
+  let readTimer = 0;
+  function say(parts, error, now) {
+    window.clearTimeout(readTimer);
+    readTimer = window.setTimeout(() => { read.classList.toggle('error', Boolean(error)); read.replaceChildren(...parts); }, error || now ? 0 : 240);
+  }
+  function parse(value) {
+    const raw = value.trim();
+    if (!raw) return { state: 'empty' };
+    let url = null;
+    try { url = new URL(raw.includes('://') ? raw : `https://${raw}`); } catch { url = null; }
+    const valid = url && ['https:', 'http:'].includes(url.protocol) && url.hostname.includes('.') && !url.hostname.endsWith('.') && !url.username && !url.password;
+    return valid ? { state: 'valid', host: url.hostname, label: (url.hostname + url.pathname).replace(/\/$/, '') } : { state: 'partial' };
+  }
+  function reactToInput() {
+    const parsed = parse(input.value);
+    line.classList.toggle('typed', input.value.length > 0);
+    line.classList.toggle('own', /^\s*https?:/i.test(input.value));
+    line.classList.toggle('valid', parsed.state === 'valid');
+    const before = typed;
+    typed = parsed.state === 'valid' ? parsed.label : null;
+    if (current === 0 && typed !== before) idle();
+    if (parsed.state === 'valid') input.removeAttribute('aria-invalid');
+    if (parsed.state === 'empty') say([text('Collez l’adresse d’une page, ou essayez avec l’exemple.')]);
+    else if (parsed.state === 'partial') say([text('Il manque le nom de domaine, par exemple '), strong('votre-site.fr'), text('.')]);
+    else say([key('Entrée'), text(' pour lancer l’audit de '), strong(parsed.host), text('.')]);
+    return parsed;
+  }
+  input.addEventListener('input', reactToInput);
+  async function openAsk() {
+    if (window.scrollY > 2) {
+      window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
+      for (let tries = 0; tries < 50 && window.scrollY > 2; tries += 1) await sleep(50);
+    }
+    if (main.dataset.open === 'true') { input.focus({ preventScroll: true }); return; }
+    await swap(() => { actions.hidden = true; ask.hidden = false; main.dataset.open = 'true'; if (current === 0) idle(); });
+    reactToInput();
+    input.focus({ preventScroll: true });
+  }
+  async function closeAsk() {
+    if (main.dataset.open !== 'true') return;
+    await swap(() => { ask.hidden = true; actions.hidden = false; main.dataset.open = 'false'; if (current === 0) idle(); });
+    openButton.focus({ preventScroll: true });
+  }
+  $$('[data-open]').forEach(button => button.addEventListener('click', openAsk));
+  $('#cancel').addEventListener('click', closeAsk);
+  ask.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); closeAsk(); } });
+  ask.addEventListener('submit', async event => {
+    event.preventDefault();
+    const parsed = reactToInput();
+    if (parsed.state !== 'valid') {
+      input.setAttribute('aria-invalid', 'true');
+      say([text('Saisissez l’adresse d’une page, par exemple '), strong('votre-site.fr/contact'), text('.')], true);
+      input.focus();
+      return;
+    }
+    say([text('Maquette : rien n’est envoyé. Voici, sur une page d’exemple, comment Allya traiterait '), strong(parsed.host), text('.')], false, true);
+    await sleep(still() ? 0 : 1100);
+    centre($('#etape-1'));
+  });
+  $('#sample').addEventListener('click', async () => {
+    const value = 'portail.example/documents';
+    input.focus({ preventScroll: true });
+    if (still()) { input.value = value; reactToInput(); return; }
+    input.value = '';
+    for (let k = 1; k <= value.length; k += 1) { input.value = value.slice(0, k); reactToInput(); await sleep(18); }
+  });
+  const EXAMPLES = ['votre-site.fr/contact', 'votre-site.fr/inscription', 'votre-site.fr/tarifs'];
+  (async () => {
+    ghost.textContent = EXAMPLES[0];
+    for (let round = 0; ; round += 1) {
+      await sleep(2400);
+      if (still() || ask.hidden || input.value) continue;
+      const word = EXAMPLES[(round + 1) % EXAMPLES.length];
+      for (let k = ghost.textContent.length; k >= 13; k -= 1) { ghost.textContent = ghost.textContent.slice(0, k); await sleep(24); }
+      for (let k = 14; k <= word.length; k += 1) { ghost.textContent = word.slice(0, k); await sleep(55); }
+    }
+  })();
+
+  /* ---------- Contact : rien n'est envoyé ---------- */
+  $('#form').addEventListener('submit', event => {
+    event.preventDefault();
+    const mail = $('#c-mail');
+    const message = $('#c-text');
+    const checks = [
+      [mail, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.value.trim()), 'Saisissez une adresse e-mail, par exemple nom@domaine.fr.'],
+      [message, message.value.trim().length > 0, 'Écrivez votre message.'],
+    ];
+    let first = null;
+    checks.forEach(([field, valid, hint]) => {
+      if (valid) field.removeAttribute('aria-invalid'); else field.setAttribute('aria-invalid', 'true');
+      $(`#${field.id}-err`).textContent = valid ? '' : hint;
+      if (!valid && !first) first = field;
+    });
+    if (first) { first.focus(); return; }
+    $('#form-note').textContent = 'Maquette : rien n’est envoyé. Sur le site, votre message partirait à l’équipe.';
+  });
+
+  /* ---------- Démarrage ---------- */
+  applyMotion();
+  layout();
+  watch();
+  setStep(0);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  let seenHeight = 0;
+  new ResizeObserver(() => { const height = page.offsetHeight; if (Math.abs(height - seenHeight) > 4) { seenHeight = height; relayout(); } }).observe(page);
+  window.__whole = { total, cells: cells.length, state: () => ({ step: current, tone: header.dataset.tone, past: header.classList.contains('past'), yours: win.classList.contains('yours'), address: address.textContent, status: status.textContent, found: win.dataset.found || '', log: [...clog.children].map(item => item.textContent), agent: agent.classList.contains('on'), tiles: tiles.length, artHeight: model ? model.height : 0, clock: Number(clock.toFixed(2)) }) };
+})();
+</script>
+</body>
+</html>
