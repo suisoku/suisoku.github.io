@@ -885,7 +885,7 @@ body[data-motion="paused"] .ghost u{display:none}
     await swap(() => { ask.hidden = true; actions.hidden = false; main.dataset.open = 'false'; sync(); });
     openButton.focus({ preventScroll: true });
   }
-  $$('[data-open]').forEach(button => button.addEventListener('click', openAsk));
+  $$('button[data-open]').forEach(button => button.addEventListener('click', openAsk));
   $('#cancel').addEventListener('click', closeAsk);
   ask.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); closeAsk(); } });
   ask.addEventListener('submit', async event => {
