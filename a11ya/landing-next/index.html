@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f8f8fc">
+<title>a11ya — La grille RGAA se remplit toute seule.</title>
+<meta name="description" content="Confiez une page à Allya. Elle l’audite seule, avec la méthode d’un expert RGAA, et joint la preuve de chaque verdict.">
+<link rel="icon" href="allya-128.png">
+<link rel="preload" href="manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(manrope-latin.woff2) format("woff2")}
+:root{
+  color-scheme:light;
+  --ink:#20212c;--muted:#5f5b70;--violet:#5650c9;--action:#5350a3;--action-deep:#423f88;--line:#dedde6;--line-strong:#c9c6d5;--paper:#f9f9fc;
+  --coral:#d4472b;--coral-ink:#a8341b;--coral-wash:#fdf1ee;--green:#1c6b4d;--na:#8c89a4;
+  --night:#14122f;--soft:#c9c6ec;--lilac:#a59fff;--rose:#ff9580;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --gutter:clamp(24px,5.4vw,104px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.5 Manrope,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.page{overflow:clip;isolation:isolate}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+img,svg{display:block}
+:is(a,button,input,textarea,summary):focus-visible{outline:3px solid #6654c4;outline-offset:4px;border-radius:3px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:absolute;left:16px;top:-80px;z-index:40;padding:10px 14px;background:#fff;border:1px solid var(--line-strong);border-radius:5px;font-weight:650;font-size:14px}
+.skip:focus{top:16px}
+.icon{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform 200ms}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:24px}
+
+/* En-tête */
+.header{position:absolute;z-index:20;inset:0 0 auto;height:108px;padding:0 var(--gutter);display:flex;align-items:center;gap:30px}
+.brand{display:inline-flex;align-items:center;flex-shrink:0}
+.brand img{width:57px;height:57px;margin-left:-9px;margin-right:-1px;object-fit:contain}
+.brand>span{font-size:32px;font-weight:750;letter-spacing:-.075em}
+.brand i{font-style:normal;color:var(--violet)}
+.navigation{display:flex;gap:33px;margin-inline:auto;padding-left:100px}
+.navigation a{min-height:44px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:#585764;transition:color 180ms}
+.navigation a:hover{color:var(--violet)}
+.headerActions{display:flex;align-items:center;gap:26px}
+.languages{display:flex;gap:2px}
+.languages a{display:grid;place-items:center;min-width:30px;min-height:44px;font-size:14px;font-weight:650;color:#60586c}
+.languages a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-color:#8880b4}
+.workspaceLink{min-height:43px;display:flex;align-items:center;gap:18px;border:1px solid var(--line-strong);border-radius:5px;padding:0 17px;font-size:14px;font-weight:650;background:#ffffff38;transition:border-color 180ms,background 180ms}
+.workspaceLink:hover{border-color:#aaa2c6;background:#fff9}
+.workspaceLink:hover .icon,.primary:hover .icon{transform:translate(2px,-2px)}
+
+/* Première section */
+.hero{position:relative;display:grid;place-items:center;min-height:max(810px,100svh);padding:155px var(--gutter) 148px;background:radial-gradient(ellipse at 66% 12%,#e5e7f8 0,transparent 57%),radial-gradient(ellipse at 12% 85%,#e4edf5 0,transparent 45%),#f8f8fc}
+.hero::after{content:"";position:absolute;z-index:0;inset:auto 0 0;height:220px;background:linear-gradient(transparent,var(--paper));pointer-events:none}
+.field{position:absolute;z-index:1;inset:0 0 -160px;pointer-events:none;-webkit-mask-image:linear-gradient(#000 0 78%,transparent);mask-image:linear-gradient(#000 0 78%,transparent)}
+.field::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 24% 40%,#aebbf22b,transparent 38%),radial-gradient(ellipse at 78% 63%,#afb4e52b,transparent 38%)}
+.field canvas{position:absolute;width:146%;height:130%;left:-23%;top:-20%;opacity:.657}
+.fieldGlow{position:absolute;width:min(95vw,1450px);height:68%;top:6%;left:50%;transform:translateX(-50%) rotate(-16deg);border-radius:50%;background:radial-gradient(ellipse,transparent 35%,#aab4ee24 57%,transparent 72%);filter:blur(24px)}
+.heroContent{position:relative;z-index:2;text-align:center;width:100%;min-width:0;padding-top:35px}
+.heroContent::before{content:"";position:absolute;z-index:-1;inset:-50px -6%;pointer-events:none;background:radial-gradient(ellipse,#f6f7fbe8 0,#f6f7fb80 48%,transparent 72%)}
+.hero h1{font-size:clamp(42px,5.85vw,100px);font-weight:500;line-height:1.04;letter-spacing:-.06em}
+.hero h1 span{display:block}
+.hero h1 .accent{width:fit-content;margin-inline:auto;padding:0 .04em .08em;color:#4d4b99;background:linear-gradient(100deg,#34366b 0%,#5650c9 85%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.heroDescription{max-width:560px;margin:26px auto 0;font-size:17px;line-height:1.75;color:#565267;text-wrap:balance}
+.cta{display:grid;justify-items:center;align-content:start;min-height:150px;margin-top:32px}
+.heroActions{display:flex;justify-content:center;align-items:center;gap:25px}
+.primary{display:inline-flex;justify-content:center;align-items:center;gap:20px;min-height:50px;padding:0 20px;border:1px solid var(--action);border-radius:5px;color:#fff;background:var(--action);font-size:15px;font-weight:600;transition:background 180ms}
+.primary:hover{background:var(--action-deep)}
+.primary .icon{font-size:18px}
+.explore{display:inline-flex;align-items:center;gap:12px;min-height:50px;color:#544f66;font-size:15px;font-weight:600}
+.explore .icon{font-size:16px}
+.explore:hover{color:var(--ink)}
+.explore:hover .icon{transform:translateY(3px)}
+.ask{width:min(660px,100%);text-align:left}
+.askLine{position:relative;display:flex;align-items:center;height:64px;padding:0 7px 0 20px;border:1px solid #b4b0cc;border-radius:8px;background:#fff;box-shadow:0 26px 54px -34px #2b2767a6;transition:border-color 180ms,box-shadow 180ms}
+.askLine:focus-within{border-color:var(--violet);box-shadow:0 0 0 4px #5650c924,0 26px 54px -34px #2b2767a6}
+.proto{flex:none;max-width:5em;overflow:hidden;white-space:nowrap;font-size:18px;color:#676579;transition:max-width 260ms var(--ease),opacity 200ms}
+.askLine.own .proto{max-width:0;opacity:0}
+.askLine input{flex:1;min-width:0;height:100%;padding:0;border:0;background:transparent;font-size:18px;letter-spacing:-.01em;caret-color:var(--violet)}
+.askLine input:focus-visible{outline:0}
+.ghost{position:absolute;left:20px;top:50%;display:flex;align-items:center;transform:translateY(-50%);font-size:18px;letter-spacing:-.01em;color:#676579;white-space:nowrap;pointer-events:none}
+.ghost i{font-style:normal;visibility:hidden}
+.ghost b{font-weight:400}
+.ghost u{width:1.5px;height:22px;margin-left:1px;background:var(--violet);text-decoration:none;animation:blink 1.05s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.askLine.typed .ghost,.askLine:focus-within .ghost u{opacity:0}
+.askGo{flex:none;display:inline-flex;align-items:center;gap:14px;height:48px;margin-left:10px;padding:0 18px;border:1px solid var(--line-strong);border-radius:5px;background:#fff;color:#4d4c5a;font-size:14px;font-weight:600;white-space:nowrap;transition:background 220ms,border-color 220ms,color 220ms}
+.askGo:hover{border-color:#8f8ca6;color:var(--ink)}
+.askLine.valid .askGo{border-color:var(--action);background:var(--action);color:#fff}
+.askLine.valid .askGo:hover{background:var(--action-deep)}
+.askGo .icon{font-size:16px}
+.askLine.valid .askGo .icon{transform:translateX(3px)}
+.read{min-height:22px;margin:12px 2px 0;font-size:14px;color:var(--muted)}
+.read b{font-weight:650;color:var(--ink)}
+.read.error{color:var(--coral-ink);font-weight:600}
+.read kbd{display:inline-block;padding:0 7px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;background:#fff;font:500 12px/1.6 var(--mono);color:var(--ink)}
+.askTools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin:4px 2px 0}
+.askTools button{min-height:40px;padding:0;border:0;background:none;font-size:14px;font-weight:600;color:#4d4c5a;text-decoration:underline;text-decoration-color:#aba0be;text-underline-offset:4px}
+.askTools button:hover{color:var(--ink);text-decoration-color:currentColor}
+.askTools code{font:500 13px/1 var(--mono)}
+.heroFooter{position:absolute;z-index:2;bottom:94px;left:var(--gutter);right:var(--gutter);display:flex;align-items:center;justify-content:space-between;gap:20px;color:#5f5a6e;font-size:14px}
+.scrollLink{display:inline-flex;align-items:center;gap:12px;min-height:44px}
+.scrollLink:hover{color:var(--ink)}
+.scrollLink:hover .icon{transform:translateY(3px)}
+.motionControl{display:flex;align-items:center;justify-content:flex-end;gap:9px;min-height:44px;padding:8px 0;border:0;background:transparent;color:#5f5a6e;font-size:14px}
+.motionControl:hover{color:var(--ink)}
+.motionControl:disabled{cursor:default;color:#5f5a6e}
+main[data-open="false"] #open{view-transition-name:launch}
+main[data-open="true"] #line{view-transition-name:launch}
+::view-transition-group(launch){animation-duration:420ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-old(launch),::view-transition-new(launch){height:100%;object-fit:fill}
+
+/* Démonstration */
+.demo{position:relative;z-index:3;border-radius:28px 28px 0 0;background:var(--night);color:#f3f2ff;color-scheme:dark}
+.demo :is(a,button):focus-visible{outline-color:var(--lilac)}
+.demoHead{padding:clamp(56px,7vw,100px) var(--gutter) 0}
+.demoHead h2{font-size:clamp(34px,4.224vw,66px);font-weight:500;line-height:1.08;letter-spacing:-.058em}
+.demoHead p{max-width:34em;margin-top:14px;font-size:17px;color:var(--soft)}
+.scrolly{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);column-gap:clamp(28px,5vw,88px);padding:0 var(--gutter) 10svh}
+.step{grid-column:1;display:flex;flex-direction:column;justify-content:center;min-height:88svh;padding:40px 0}
+.step:last-of-type{min-height:104svh}
+.step .n{margin-bottom:14px;font:400 12px/1 var(--mono);color:var(--soft)}
+.step h3{font-size:clamp(28px,3.3vw,48px);font-weight:500;line-height:1.1;letter-spacing:-.05em}
+.step h3+p{max-width:27em;margin-top:16px;font-size:17px;line-height:1.6;color:var(--soft)}
+.ruling{display:flex;align-items:baseline;gap:10px;margin-top:20px;font-size:15px;color:#f3f2ff}
+.ruling b{font:600 13px/1 var(--mono);color:var(--rose)}
+.ruling span{color:var(--rose)}
+.stepLink{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:18px;font-size:15px;font-weight:600;border-bottom:1px solid #ffffff59}
+.stepLink:hover{border-color:var(--lilac);color:var(--lilac)}
+.stage{position:sticky;top:0;grid-column:2;grid-row:1 / span 4;align-self:start;display:flex;flex-direction:column;justify-content:center;gap:14px;height:100svh;padding:34px 0}
+.strip{display:flex;justify-content:space-between;gap:16px;font:400 12px/1.4 var(--mono);color:var(--soft)}
+.win{--fs:clamp(9.5px,1.5vh,13.5px);border:1px solid #ffffff33;border-radius:12px;background:#fff;color:#1e2030;overflow:hidden;box-shadow:0 60px 120px -50px #000}
+.bar{display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;background:#efeff6;border-bottom:1px solid #dcdce8}
+.bar i{width:8px;height:8px;border-radius:50%;background:#c3c1d4}
+.bar span{margin-left:10px;padding:3px 12px;border:1px solid #dcdce8;border-radius:5px;background:#fff;font:400 11px/1.4 var(--mono);color:#4d4c5a}
+.bar b{margin-left:auto;padding:3px 8px;border-radius:5px;background:#20212c;color:#fff;font:600 11px/1.4 var(--mono);opacity:0;transition:opacity 300ms}
+.view{position:relative;height:clamp(300px,52vh,470px);overflow:hidden;background:#fff}
+.mock{font-size:var(--fs);line-height:1.4;transition:font-size 800ms var(--ease),opacity 400ms}
+.m-top{display:flex;align-items:center;gap:1.3em;padding:1em 1.6em;border-bottom:1px solid #e6e6ef;white-space:nowrap;overflow:hidden}
+.m-top>b{flex:none;display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:.4em;background:#1e2030;color:#fff;font-size:.9em}
+.m-top strong{margin-right:auto;margin-left:-.5em;font-size:.85em;letter-spacing:.14em}
+.m-top span{position:relative;color:#3d3f52}
+.m-body{padding:1.5em 1.6em 1.6em 1.6em}
+.m-crumb{position:relative;width:fit-content;font-size:.88em}
+.m-crumb::after{content:"Espace entreprise › Documents";color:#a2a3b4}
+.m-h{position:relative;width:fit-content;margin-top:.5em;font-size:1.75em;font-weight:650;letter-spacing:-.04em;line-height:1.15}
+.m-p{position:relative;width:fit-content;margin-top:.25em;color:#4d4f63}
+.m-search{display:flex;gap:.6em;margin-top:1.1em;padding-left:2.4em}
+.m-search span{position:relative;padding:.6em .9em;border:1px solid #9a9cb0;border-radius:.45em;color:#4d4f63}
+.m-search span:first-child{flex:1}
+.m-search span:last-child{font-weight:650;color:#1e2030}
+.m-docs{margin-top:1.1em;border-top:1px solid #e6e6ef}
+.m-docs li{display:flex;align-items:center;gap:.9em;padding:.85em .2em;border-bottom:1px solid #e6e6ef}
+.m-docs .fi{width:1.1em;height:1.4em;border:1.5px solid #9a9cb0;border-radius:.15em .45em .15em .15em}
+.m-docs .fn{flex:1;font-weight:650}
+.m-docs .fn small{display:block;font:400 .82em/1.5 var(--mono);color:#5d5c6b}
+.m-docs .dl{position:relative;display:grid;place-items:center;width:2.3em;height:2.3em;border:1px solid #9a9cb0;border-radius:.45em;transition:border-color 300ms,box-shadow 300ms}
+.m-docs .dl svg{width:1.1em;height:1.1em;fill:none;stroke:#1e2030;stroke-width:1.5}
+[data-k]::before{content:attr(data-k);position:absolute;left:-2.2em;top:50%;width:1.7em;height:1.7em;margin-top:-.85em;border-radius:50%;background:var(--violet);color:#fff;font:600 .78em/1.7em var(--mono);text-align:center;opacity:0;transition:opacity 300ms}
+.m-top [data-k]{margin-left:1.5em}
+.m-top [data-k]::before{left:-1.75em}
+.m-search span:last-child::before{left:50%;top:-1.3em;margin:0 0 0 -.85em}
+.note{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 6px;border-radius:999px;background:var(--coral-ink);color:#fff;font-size:12px;line-height:1.4;font-weight:650;letter-spacing:0;white-space:nowrap;opacity:0;visibility:hidden;transition:opacity 300ms,visibility 0s 300ms}
+.note b{padding:1px 6px;border-radius:999px;background:#fff;color:var(--coral-ink);font:600 11px/1.4 var(--mono)}
+.chip{position:absolute;left:100%;top:50%;margin:-9px 0 0 8px;padding:0 6px;border-radius:4px;background:var(--green);color:#fff;font:600 11px/18px var(--mono);white-space:nowrap;letter-spacing:0;opacity:0;transition:opacity 300ms}
+.chip.bad{background:var(--coral-ink)}
+.n-link{right:calc(100% + 2.6em);top:50%;margin-top:-13px}
+.n-con{left:calc(100% + 62px);top:50%;margin-top:-13px}
+.n-zoom{right:12px;top:calc(var(--fs)*7.4)}
+.win[data-step="1"] [data-k]::before{opacity:1;transition-delay:calc(var(--k)*170ms)}
+.win[data-step="1"] .dl{border-color:var(--coral-ink);box-shadow:0 0 0 3px #a8341b26;transition-delay:1250ms}
+.win[data-step="1"] .n-link,.win[data-step="2"] .n-con,.win[data-step="3"] .n-zoom{opacity:1;visibility:visible;transition:opacity 300ms;transition-delay:1350ms}
+.win[data-step="2"] .n-con{transition-delay:650ms}.win[data-step="3"] .n-zoom{transition-delay:900ms}
+.win[data-step="2"] .chip{opacity:1}
+.win[data-step="2"] .m-p .chip{transition-delay:200ms}.win[data-step="2"] .m-crumb .chip{transition-delay:400ms}
+.win[data-step="2"] .m-search,.win[data-step="2"] .m-docs{opacity:.35}
+.m-search,.m-docs{transition:opacity 400ms}
+.win[data-step="3"] .mock{font-size:calc(var(--fs)*2)}
+.win[data-step="3"] .bar b{opacity:1}
+.win[data-step="3"] .m-top{box-shadow:inset -2.4em 0 1.2em -1.2em #a8341b55}
+.win[data-step="4"] .mock{opacity:0}
+/* Quatrième temps : le tableau de bord */
+.dash{position:absolute;inset:0;display:grid;grid-template-columns:3.6em minmax(0,1fr);font-size:var(--fs);line-height:1.45;background:#fbfbfe;opacity:0;visibility:hidden;transition:opacity 450ms,visibility 0s 450ms}
+.win[data-step="4"] .dash{opacity:1;visibility:visible;transition:opacity 450ms 150ms}
+.d-rail{display:flex;flex-direction:column;align-items:center;gap:.9em;padding:.9em 0;background:linear-gradient(#e6e7f6,#eceaf8);border-right:1px solid #dcdce8}
+.d-rail img{width:2.2em;height:2.2em;margin-bottom:.4em}
+.d-rail i{width:1.9em;height:1.9em;border-radius:.5em;border:1.5px solid #8c89a4}
+.d-rail i.on{border-color:var(--violet);background:#fff;box-shadow:0 0 0 2px #5650c933}
+.d-main{display:flex;flex-direction:column;min-width:0}
+.d-top{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.75em 1.3em;border-bottom:1px solid #e3e3ee;color:#4d4c5a;white-space:nowrap}
+.d-top strong{font-weight:650;color:#1e2030}
+.d-top b{padding:.2em .7em;border-radius:999px;background:var(--coral-wash);color:var(--coral-ink);font-size:.9em;font-weight:650}
+.d-cols{flex:1;display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr);min-height:0}
+.d-list{padding:.9em .8em;border-right:1px solid #e3e3ee}
+.d-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.15em .7em;padding:.7em .7em;border-radius:.6em;color:#33323f}
+.d-list li.on{background:#fff;box-shadow:0 0 0 1px #c9c6d5,0 .6em 1.4em -.9em #2b2767}
+.d-list b{grid-row:span 2;align-self:start;padding:.15em .45em;border-radius:.35em;background:var(--coral-ink);color:#fff;font:600 .85em/1.5 var(--mono)}
+.d-list span{font-weight:650;line-height:1.25}
+.d-list small{font-size:.88em;color:#5d5c6b}
+.d-list .more{display:block;padding:.6em .7em;color:#5d5c6b}
+.d-detail{padding:1.2em 1.4em;min-width:0}
+.d-tags{display:flex;align-items:center;gap:.7em;font-size:.92em}
+.d-tags b{padding:.25em .55em;border-radius:.35em;background:#1e2030;color:#fff;font:600 1em/1.3 var(--mono)}
+.d-tags span{padding:.15em .7em;border:1px solid var(--coral-ink);border-radius:999px;color:var(--coral-ink);font-weight:650}
+.d-tags i{font-style:normal;color:#5d5c6b}
+.d-title{margin-top:.6em;font-size:1.45em;font-weight:600;letter-spacing:-.035em;line-height:1.2}
+.d-impact{margin-top:.4em;color:#4d4c5a}
+.d-code{margin-top:1em;border-radius:.7em;background:#1d1c2b;color:#e9e8f5;overflow:hidden;font:400 .92em/1.75 var(--mono)}
+.d-code p{display:flex;justify-content:space-between;gap:1em;padding:.5em 1em;border-bottom:1px solid #ffffff1c;font-family:Manrope,sans-serif;font-weight:650;color:#fff}
+.d-code p span{font:400 .95em/1.6 var(--mono);color:#b9b5e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-code div{padding:.6em 0}
+.d-code span.l{display:block;padding:0 1em;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.d-code .issue{background:#a8341b40;box-shadow:inset 3px 0 var(--rose)}
+.d-code .add{background:#5650c93d;box-shadow:inset 3px 0 var(--lilac)}
+.d-code .k{color:#b9b5e8}.d-code .s{color:#f6c9a8}
+.d-foot{margin-top:.9em;color:#4d4c5a}
+.d-foot+.d-foot{margin-top:.3em}
+.d-foot b{font-weight:650;color:#1e2030}
+.rail{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rail a{position:relative;display:block;min-height:44px;padding-top:12px;font-size:13px;font-weight:600;color:#aaa7d2;transition:color 200ms}
+.rail a::before{content:"";position:absolute;inset:0 0 auto;height:3px;border-radius:2px;background:#ffffff2e;transition:background 300ms}
+.rail a:hover{color:#fff}
+.rail a.past::before{background:#a59fff80}
+.rail a[aria-current]{color:#fff}
+.rail a[aria-current]::before{background:var(--lilac)}
+
+/* Ce que vous recevez */
+.gets{position:relative;z-index:4;margin-top:-28px;padding:clamp(64px,8.4vw,124px) var(--gutter) clamp(56px,7vw,100px);border-radius:28px 28px 0 0;background:var(--paper)}
+.gets h2,.contact h2{font-size:clamp(34px,4.224vw,66px);font-weight:500;line-height:1.08;letter-spacing:-.058em}
+.getsTop{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,110px);align-items:end}
+.getsTop>div>p{max-width:27em;margin-top:16px;font-size:17px;line-height:1.6;color:#42414f}
+.rate{display:flex;align-items:flex-end;gap:16px;margin-top:clamp(26px,3.4vw,48px)}
+.rate strong{font-size:clamp(64px,7.4vw,112px);font-weight:500;line-height:.84;letter-spacing:-.07em;color:#433da6}
+.rate span{font-size:14px;line-height:1.45;color:#42414f}
+.sky{--ch:11px;--cg:4px;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:clamp(4px,.8vw,11px)}
+.cells{display:flex;flex-direction:column-reverse;gap:var(--cg);height:calc(14*var(--ch) + 13*var(--cg))}
+.cell{flex:none;display:block;height:var(--ch);border-radius:3px;border:1.5px solid var(--violet);background:var(--violet)}
+.cell[data-s="n"]{border-color:var(--coral);background:repeating-linear-gradient(135deg,var(--coral) 0 5px,#f3b3a4 5px 7px)}
+.cell[data-s="a"]{border-color:var(--na);background:linear-gradient(var(--na),var(--na)) center/9px 1.5px no-repeat}
+.lab{margin-top:10px;padding-top:8px;border-top:1px solid var(--line-strong);text-align:center;font:500 11.5px/1 var(--mono);color:#494b78}
+.legend{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:18px;font-size:14px;color:#42414f}
+.legend li{display:inline-flex;align-items:center;gap:9px}
+.legend .cell{width:22px;height:11px}
+.legend b{font-weight:700;color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(40px,5vw,72px);border-top:1px solid var(--line-strong)}
+.col{padding:clamp(22px,2.4vw,32px) clamp(18px,2.6vw,36px) 0 0}
+.col+.col{padding-left:clamp(18px,2.6vw,36px);border-left:1px solid var(--line)}
+.col h3{font-size:21px;font-weight:550;letter-spacing:-.035em}
+.col>p{margin-top:6px;font-size:15px;color:var(--muted);max-width:27em}
+.rows{margin-top:18px}
+.rows li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.rows b{font:600 12.5px/1.7 var(--mono);color:var(--coral-ink)}
+.rows small{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+.rows .ext{color:#433da6;text-transform:uppercase}
+.rows .plain{display:block}
+.rows .plain small{margin:0 0 2px}
+.more{margin-top:12px;font-size:14px;color:var(--muted)}
+.rows a{text-decoration:underline;text-decoration-color:#aba0be;text-underline-offset:4px}
+.rows a:hover{color:#433da6;text-decoration-color:currentColor}
+.getsEnd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:clamp(40px,5vw,68px);padding-top:26px;border-top:1px solid var(--line-strong)}
+.getsEnd p{font-size:14px;color:var(--muted)}
+
+/* Contact */
+.contact{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,110px);padding:clamp(56px,7vw,100px) var(--gutter);border-top:1px solid var(--line)}
+.contact>div>p{max-width:25em;margin-top:16px;font-size:17px;line-height:1.6;color:#42414f}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.form .wide{grid-column:1 / -1}
+.form label{display:block;margin-bottom:7px;font-size:14px;font-weight:650}
+.form label span{font-weight:400;color:var(--muted)}
+.form input,.form textarea{display:block;width:100%;padding:12px 14px;border:1px solid #8f8ca6;border-radius:5px;background:#fff;font-size:16px;transition:border-color 160ms,box-shadow 160ms}
+.form textarea{min-height:132px;resize:vertical;line-height:1.5}
+.form input:focus-visible,.form textarea:focus-visible{outline:0;border-color:var(--violet);box-shadow:0 0 0 4px #5650c924}
+.form [aria-invalid="true"]{border-color:var(--coral-ink)}
+.form .err{min-height:20px;margin-top:5px;font-size:13px;font-weight:600;color:var(--coral-ink)}
+.formEnd{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.formEnd p{font-size:14px;color:var(--muted)}
+.formEnd p a{text-decoration:underline;text-decoration-color:#aba0be;text-underline-offset:4px}
+
+/* Pied de page */
+.footer{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 32px;padding:22px var(--gutter) 30px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.footer .brand img{width:40px;height:40px;margin-left:-6px}
+.footer .brand>span{font-size:22px;color:var(--ink)}
+.footer nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px}
+.footer nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;color:#4d4c5a}
+.footer nav a:hover{color:var(--ink)}
+.footer nav a:hover .icon{transform:translateY(-3px)}
+.footerLeft{display:flex;align-items:center;gap:18px}
+
+@media (max-width:1180px){
+  .navigation{padding-left:0;gap:22px}
+  .headerActions{gap:18px}
+}
+@media (max-width:980px){
+  .scrolly{grid-template-columns:1fr;padding-bottom:6svh}
+  .step,.step:last-of-type{grid-column:1;order:2;min-height:70svh;justify-content:flex-start;padding:38px 0 30px}
+  .stage{grid-column:1;grid-row:auto;order:1;z-index:3;height:auto;gap:8px;margin-inline:calc(var(--gutter)*-1);padding:10px var(--gutter) 12px;background:linear-gradient(var(--night) 84%,#14122f00)}
+  .demoHead{padding-bottom:22px}
+  .strip{display:none}
+  .win{--fs:clamp(7.5px,1.02vh,11px)}
+  .view{height:clamp(220px,36svh,330px)}
+  .rail a{font-size:0;min-height:24px;padding-top:0}
+  .getsTop,.contact{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}
+  .col,.col+.col{padding:24px 0 26px;border-left:0}
+  .col+.col{border-top:1px solid var(--line)}
+}
+@media (max-width:800px){
+  .header{height:90px;gap:15px}
+  .navigation{display:none}
+  .headerActions{margin-left:auto}
+  .hero{padding-top:150px;min-height:max(760px,95svh)}
+  .field canvas{width:175%;left:-37.5%}
+  .motionControl span{display:none}
+}
+@media (max-width:560px){
+  .header{height:84px}
+  .brand img{width:48px;height:48px}
+  .brand>span{font-size:27px}
+  .headerActions{gap:10px}
+  .workspaceLink{padding:0 12px;gap:10px}
+  .hero{min-height:max(800px,100svh);padding:150px 18px 150px}
+  .heroContent{padding-top:0}
+  .heroDescription{max-width:320px}
+  .heroActions{flex-direction:column;gap:8px}
+  .askLine{height:auto;flex-wrap:wrap;padding:6px}
+  .proto{padding-left:12px}
+  .askLine input{height:48px}
+  .ghost{left:18px;top:30px}
+  .askGo{width:100%;margin:6px 0 0;justify-content:center}
+  .field canvas{width:240%;height:110%;left:-70%;top:-7%;opacity:.684}
+  .heroFooter{bottom:22px;left:23px;right:23px}
+  .form{grid-template-columns:1fr}
+  .d-cols{grid-template-columns:minmax(0,1fr)}
+  .d-list{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+body[data-motion="paused"] *,body[data-motion="paused"] *::before,body[data-motion="paused"] *::after{animation:none!important;transition:none!important}
+body[data-motion="paused"] .ghost u{display:none}
+@media (forced-colors:active){.hero h1 .accent{background:none;-webkit-text-fill-color:CanvasText}}
+</style>
+</head>
+<body data-motion="running">
+<div class="page">
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="header">
+  <a class="brand" href="#contenu" aria-label="a11ya — accueil"><img src="allya-128.png" alt="" width="57" height="57"><span>a11ya<i>.</i></span></a>
+  <nav class="navigation" aria-label="Navigation principale">
+    <a href="#demonstration">La démonstration</a>
+    <a href="#resultat">Ce que vous recevez</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="headerActions">
+    <div class="languages" role="group" aria-label="Langue"><a href="./" hreflang="fr" lang="fr" aria-current="page">FR</a><a href="https://a11ya.eu/en" hreflang="en" lang="en">EN</a></div>
+    <a class="workspaceLink" href="https://a11ya.eu/fr/workspace">Mon espace<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7L7 17M8 7h9v9"/></svg></a>
+  </div>
+</header>
+
+<main id="contenu" data-open="false">
+
+<section class="hero" id="produit" aria-labelledby="titre">
+  <div class="field" aria-hidden="true"><div class="fieldGlow"></div><canvas id="canvas"></canvas></div>
+  <div class="heroContent">
+    <h1 id="titre"><span>La grille RGAA</span><span class="accent">se remplit toute seule.</span></h1>
+    <p class="heroDescription">Confiez une page à Allya. Elle l’audite seule, avec la méthode d’un expert RGAA, et joint la preuve de chaque verdict.</p>
+    <div class="cta">
+      <div class="heroActions" id="actions">
+        <button class="primary" type="button" id="open">Confier une page à Allya<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7L7 17M8 7h9v9"/></svg></button>
+        <a class="explore" href="#demonstration">Voir la démonstration<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M18 13l-6 6-6-6"/></svg></a>
+      </div>
+      <form class="ask" id="ask" hidden novalidate>
+        <div class="askLine" id="line">
+          <span class="proto" aria-hidden="true">https://</span>
+          <label class="sr-only" for="url">Adresse de la page à confier à Allya</label>
+          <input id="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" aria-describedby="read">
+          <span class="ghost" aria-hidden="true"><i>https://</i><b id="ghost"></b><u></u></span>
+          <button class="askGo" type="submit">Lancer l’audit<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+        <p class="read" id="read">Collez l’adresse d’une page, ou essayez avec l’exemple.</p>
+        <p class="askTools"><button type="button" id="sample">Essayer avec <code>portail.example/documents</code></button><button type="button" id="cancel">Annuler</button></p>
+      </form>
+    </div>
+  </div>
+  <div class="heroFooter">
+    <a class="scrollLink" href="#demonstration"><span>La démonstration</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M18 13l-6 6-6-6"/></svg></a>
+    <button class="motionControl" type="button" id="motion" aria-label="Mettre en pause les animations" title="Mettre en pause les animations"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Mettre en pause les animations</span></button>
+  </div>
+</section>
+
+<section class="demo" id="demonstration" aria-labelledby="titre-demo">
+  <div class="demoHead">
+    <h2 id="titre-demo">Un audit de démonstration</h2>
+    <p>Une page fictive, quatre moments de l’audit.</p>
+  </div>
+  <div class="scrolly">
+    <article class="step" id="etape-1" data-step="1">
+      <p class="n">1 / 4</p>
+      <h3>Au clavier</h3>
+      <p>Allya parcourt la page à la touche Tab et relève chaque arrêt. Sept arrêts, dont trois liens de téléchargement qui n’annoncent rien.</p>
+      <p class="ruling"><b>6.2</b><span>Non conforme</span></p>
+    </article>
+
+    <div class="stage">
+      <p class="strip" aria-hidden="true"><span>Session d’audit</span><span>Données de démonstration</span></p>
+      <p class="sr-only">Illustration : la page « Vos documents » d’un portail fictif, sur laquelle Allya rejoue chaque vérification décrite, puis le constat tel qu’il apparaît dans l’espace de travail.</p>
+      <div class="win" id="win" data-step="1" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i><span id="address">portail.example/documents</span><b>200 %</b></div>
+        <div class="view">
+          <div class="mock">
+            <div class="m-top"><b>P</b><strong>PORTAIL</strong><span data-k="1" style="--k:1">Documents</span><span data-k="2" style="--k:2">Assistance</span><span>Mon compte</span></div>
+            <div class="m-body">
+              <p class="m-crumb"><i class="chip bad">2,9:1</i><span class="note n-con"><b>3.2</b>Contraste insuffisant</span></p>
+              <p class="m-h">Vos documents<i class="chip">15,6:1</i></p>
+              <p class="m-p">Retrouvez les documents de votre organisation.<i class="chip">7,7:1</i></p>
+              <div class="m-search"><span data-k="3" style="--k:3">Rechercher un document</span><span data-k="4" style="--k:4">Filtrer</span></div>
+              <ul class="m-docs">
+                <li><i class="fi"></i><span class="fn">Attestation annuelle<small>2026 · PDF</small></span><span class="dl" data-k="5" style="--k:5"><svg viewBox="0 0 14 14"><path d="M7 1.5v7M4 6l3 3 3-3M2.5 12h9"/></svg><span class="note n-link"><b>6.2</b>Lien sans intitulé</span></span></li>
+                <li><i class="fi"></i><span class="fn">Conditions du service<small>2026 · PDF</small></span><span class="dl" data-k="6" style="--k:6"><svg viewBox="0 0 14 14"><path d="M7 1.5v7M4 6l3 3 3-3M2.5 12h9"/></svg></span></li>
+                <li><i class="fi"></i><span class="fn">Guide de vos démarches<small>2026 · PDF</small></span><span class="dl" data-k="7" style="--k:7"><svg viewBox="0 0 14 14"><path d="M7 1.5v7M4 6l3 3 3-3M2.5 12h9"/></svg></span></li>
+              </ul>
+            </div>
+          </div>
+          <span class="note n-zoom"><b>10.4</b>Menu coupé à 200 %</span>
+          <div class="dash">
+            <div class="d-rail"><img src="allya-128.png" alt=""><i></i><i class="on"></i><i></i></div>
+            <div class="d-main">
+              <p class="d-top"><span>Résultats › <strong>portail.example/documents</strong></span><b>9 non-conformités</b></p>
+              <div class="d-cols">
+                <ul class="d-list">
+                  <li class="on"><b>6.2</b><span>Lien sans intitulé</span><small>3 éléments</small></li>
+                  <li><b>3.2</b><span>Contraste insuffisant</span><small>1 élément</small></li>
+                  <li><b>10.4</b><span>Menu coupé à 200 %</span><small>1 élément</small></li>
+                  <li class="more">6 autres constats</li>
+                </ul>
+                <div class="d-detail">
+                  <p class="d-tags"><b>6.2</b><span>Non conforme</span><i>Thématique 6 · Liens</i></p>
+                  <p class="d-title">Le lien de téléchargement n’a pas d’intitulé.</p>
+                  <p class="d-impact">Un lecteur d’écran annonce « lien », sans dire ce qu’il télécharge.</p>
+                  <div class="d-code">
+                    <p>Code en cause et correction <span>ul.documents › li:first-child › a</span></p>
+                    <div><span class="l issue"><span class="k">&lt;a</span> href=<span class="s">"attestation-2026.pdf"</span><span class="k">&gt;</span></span><span class="l issue">  <span class="k">&lt;svg</span> aria-hidden=<span class="s">"true"</span><span class="k">&gt;</span>…<span class="k">&lt;/svg&gt;</span></span><span class="l add">  <span class="k">&lt;span</span> class=<span class="s">"sr-only"</span><span class="k">&gt;</span></span><span class="l add">    Télécharger l’attestation annuelle (PDF)</span><span class="l add">  <span class="k">&lt;/span&gt;</span></span><span class="l issue"><span class="k">&lt;/a&gt;</span></span></div>
+                  </div>
+                  <p class="d-foot"><b>Reproduire :</b> trois fois Tab depuis le haut de la page, puis écouter le nom annoncé.</p>
+                  <p class="d-foot"><b>Attendu :</b> un intitulé qui décrit la destination du lien.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="rail" aria-label="Moments de la démonstration">
+        <a href="#etape-1" aria-current="step">Clavier</a>
+        <a href="#etape-2">Contrastes</a>
+        <a href="#etape-3">Zoom</a>
+        <a href="#etape-4">Constat</a>
+      </nav>
+    </div>
+
+    <article class="step" id="etape-2" data-step="2">
+      <p class="n">2 / 4</p>
+      <h3>Contrastes</h3>
+      <p>Chaque texte est mesuré contre son fond réel. Le fil d’Ariane sort à 2,9:1, pour 4,5:1 requis.</p>
+      <p class="ruling"><b>3.2</b><span>Non conforme</span></p>
+    </article>
+    <article class="step" id="etape-3" data-step="3">
+      <p class="n">3 / 4</p>
+      <h3>Zoom à 200&nbsp;%</h3>
+      <p>Le texte est agrandi deux fois. Le contenu reste lisible, le menu sort du cadre.</p>
+      <p class="ruling"><b>10.4</b><span>Non conforme</span></p>
+    </article>
+    <article class="step" id="etape-4" data-step="4">
+      <p class="n">4 / 4</p>
+      <h3>Le constat</h3>
+      <p>Chaque non-conformité arrive dans votre espace avec le code en cause, la manière de la reproduire et la correction. Un auditeur peut la relire et la contester.</p>
+      <p><a class="stepLink" href="#resultat">Ce que vous recevez<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M18 13l-6 6-6-6"/></svg></a></p>
+    </article>
+  </div>
+</section>
+
+<section class="gets" id="resultat" aria-labelledby="titre-resultat">
+  <div class="getsTop">
+    <div>
+      <h2 id="titre-resultat">Ce que vous recevez</h2>
+      <p>L’audit RGAA complet de la page. Chaque critère a son verdict, chaque non-conformité sa preuve et sa correction.</p>
+      <p class="rate"><strong>87&nbsp;%</strong><span>de conformité<br>61 critères sur 70 applicables</span></p>
+    </div>
+    <figure>
+      <div class="sky" id="sky" role="img" aria-label="Grille de démonstration : 106 critères RGAA répartis en 13 thématiques. 61 conformes, 9 non conformes, 36 non applicables."></div>
+      <ul class="legend" aria-hidden="true">
+        <li><i class="cell" data-s="c"></i><span><b>61</b> conformes</span></li>
+        <li><i class="cell" data-s="n"></i><span><b>9</b> non conformes</span></li>
+        <li><i class="cell" data-s="a"></i><span><b>36</b> non applicables</span></li>
+        <li><span>13 thématiques, données de démonstration</span></li>
+      </ul>
+    </figure>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <h3>Les constats</h3>
+      <p>Un par obstacle, avec l’élément, la preuve et la correction.</p>
+      <ul class="rows">
+        <li><b>6.2</b><span>Lien sans intitulé<small>Téléchargement de l’attestation</small></span></li>
+        <li><b>3.2</b><span>Contraste de 2,9:1 au lieu de 4,5:1<small>Fil d’Ariane</small></span></li>
+        <li><b>10.4</b><span>Menu coupé à 200 %<small>Navigation principale</small></span></li>
+      </ul>
+      <p class="more">Et six autres, documentés de la même façon.</p>
+    </div>
+    <div class="col">
+      <h3>Les fichiers</h3>
+      <p>Dans les formats que votre auditeur et vos développeurs utilisent déjà.</p>
+      <ul class="rows">
+        <li><b class="ext">ods</b><span>La grille d’audit, remplie</span></li>
+        <li><b class="ext">pdf</b><span>Le rapport à partager</span></li>
+        <li><b class="ext">csv</b><span>Les constats, pour le suivi des corrections</span></li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Le cadre</h3>
+      <p>Ce sur quoi l’audit s’appuie, et où il s’exécute.</p>
+      <ul class="rows">
+        <li class="plain"><small>Référentiels</small><span><a href="https://accessibilite.numerique.gouv.fr/methode/">RGAA&nbsp;4.1.2</a>, <a href="https://labs.etsi.org/rep/HF/en301549">EN&nbsp;301&nbsp;549</a>, <a href="https://www.w3.org/TR/WCAG22/">WCAG&nbsp;2.2</a></span></li>
+        <li class="plain"><small>Exécution</small><span>Dans notre cloud, dans le vôtre ou sur vos machines</span></li>
+        <li class="plain"><small>Relecture</small><span>Votre auditeur relit chaque verdict et garde le dernier mot</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="getsEnd">
+    <p>Une adresse suffit pour commencer.</p>
+    <button class="primary" type="button" id="open-again">Confier une page à Allya<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7L7 17M8 7h9v9"/></svg></button>
+  </div>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="titre-contact">
+  <div>
+    <h2 id="titre-contact">Parlons de votre audit.</h2>
+    <p>Un site entier, une intégration à vos outils ou un déploiement sur vos machines : écrivez-nous.</p>
+  </div>
+  <form class="form" id="form" novalidate>
+    <div>
+      <label for="c-mail">Adresse e-mail</label>
+      <input id="c-mail" type="email" autocomplete="email" required aria-describedby="c-mail-err">
+      <p class="err" id="c-mail-err"></p>
+    </div>
+    <div>
+      <label for="c-site">Site web <span>(facultatif)</span></label>
+      <input id="c-site" type="text" inputmode="url" autocomplete="url">
+      <p class="err"></p>
+    </div>
+    <div class="wide">
+      <label for="c-text">Votre message</label>
+      <textarea id="c-text" required aria-describedby="c-text-err"></textarea>
+      <p class="err" id="c-text-err"></p>
+    </div>
+    <div class="wide formEnd">
+      <button class="primary" type="submit">Envoyer<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p id="form-note" role="status">Vos données servent à vous répondre. <a href="https://a11ya.eu/fr/privacy">Confidentialité</a></p>
+    </div>
+  </form>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footerLeft">
+    <a class="brand" href="#contenu" aria-label="a11ya — haut de page"><img src="allya-128.png" alt="" width="40" height="40"><span>a11ya<i>.</i></span></a>
+    <span>© 2026 a11ya</span>
+  </div>
+  <nav aria-label="Pied de page">
+    <a href="https://a11ya.eu/fr/workspace">Mon espace</a>
+    <a href="https://a11ya.eu/fr/privacy">Confidentialité</a>
+    <a href="#contenu">Haut de page<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+  </nav>
+</footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const body = document.body;
+  const main = $('#contenu');
+  const sleep = ms => new Promise(resolve => window.setTimeout(resolve, ms));
+  const still = () => body.dataset.motion === 'paused';
+
+  /* ---------- Animations : un seul interrupteur, comme en production ---------- */
+  const motion = $('#motion');
+  let pausedByUser = false;
+  const listeners = [];
+  function applyMotion() {
+    const paused = pausedByUser || reducedQuery.matches;
+    body.dataset.motion = paused ? 'paused' : 'running';
+    const label = reducedQuery.matches ? 'Animations réduites selon vos préférences' : paused ? 'Activer les animations' : 'Mettre en pause les animations';
+    $('span', motion).textContent = label;
+    motion.setAttribute('aria-label', label);
+    motion.title = label;
+    motion.disabled = reducedQuery.matches;
+    $('path', motion).setAttribute('d', paused ? 'M7 5l12 7-12 7z' : 'M8 5v14M16 5v14');
+    listeners.forEach(listener => listener(paused));
+  }
+  motion.addEventListener('click', () => { pausedByUser = !pausedByUser; applyMotion(); });
+  reducedQuery.addEventListener('change', applyMotion);
+
+  /* ---------- Sculpture de lignes de la première section ---------- */
+  const react = { open: 0, openTarget: 0, energy: 0, valid: 0, validTarget: 0 };
+  (() => {
+    const canvas = $('#canvas');
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const tau = Math.PI * 2;
+    let width = 1, height = 1, frame = 0, lastTime = 0, elapsed = 0, visible = true;
+    let pointerX = 0, pointerY = 0, easedX = 0, easedY = 0;
+
+    function draw(time) {
+      context.clearRect(0, 0, width, height);
+      easedX += (pointerX - easedX) * 0.025;
+      easedY += (pointerY - easedY) * 0.025;
+      react.open += (react.openTarget - react.open) * 0.04;
+      react.valid += (react.validTarget - react.valid) * 0.05;
+      react.energy *= 0.94;
+      const scale = Math.min(width * 0.39, height * 0.72) * (1.1 + react.open * 0.05);
+      const tilt = 0.72 + Math.sin(time * 0.22) * 0.09 + easedY * 0.06 - react.open * 0.07;
+      const turn = -0.28 + Math.sin(time * 0.15) * 0.16 + easedX * 0.08;
+      const cx = width * 0.5;
+      const cy = height * 0.51;
+      const compact = window.innerWidth < 650;
+      const strands = compact ? 40 : 64;
+      const segments = compact ? 130 : 180;
+      const lift = react.valid * 0.07;
+      const swell = 0.055 + react.energy * 0.028;
+
+      for (let strand = 0; strand < strands; strand += 1) {
+        const phi = strand / strands * tau;
+        const shade = (Math.sin(phi) + 1) / 2;
+        context.beginPath();
+        context.strokeStyle = `rgba(${Math.round(78 + shade * 23)},${Math.round(87 + shade * 24)},${Math.round(169 + shade * 34)},${0.11 + shade * 0.22 + lift})`;
+        context.lineWidth = shade > 0.7 ? 0.9 : 0.65;
+        for (let segment = 0; segment <= segments; segment += 1) {
+          const theta = segment / segments * tau;
+          const wave = Math.sin(theta * 3 + time * 0.42 + phi * 2) * swell;
+          const minor = 0.21 + Math.sin(theta * 2 - time * 0.3) * 0.055;
+          const twist = phi + Math.sin(theta) * 0.32 + time * 0.06;
+          const radius = 1 + Math.cos(twist) * minor + wave;
+          const x = Math.cos(theta) * radius;
+          const y = Math.sin(theta) * radius;
+          const z = Math.sin(twist) * minor;
+          const tiltedY = y * Math.cos(tilt) - z * Math.sin(tilt);
+          const depth = y * Math.sin(tilt) + z * Math.cos(tilt);
+          const perspective = 1.9 / (1.9 + depth * 0.18);
+          const px = (x * Math.cos(turn) - tiltedY * Math.sin(turn)) * scale * perspective;
+          const py = (x * Math.sin(turn) + tiltedY * Math.cos(turn)) * scale * perspective;
+          if (segment === 0) context.moveTo(cx + px, cy + py); else context.lineTo(cx + px, cy + py);
+        }
+        context.stroke();
+      }
+      for (let k = 0; k < 7; k += 1) {
+        const angle = k / 7 * tau + time * 0.025;
+        const x = Math.cos(angle);
+        const y = Math.sin(angle) * Math.cos(tilt);
+        context.beginPath();
+        context.fillStyle = 'rgba(97, 83, 169, .55)';
+        context.arc(cx + (x * Math.cos(turn) - y * Math.sin(turn)) * scale * 1.34, cy + (x * Math.sin(turn) + y * Math.cos(turn)) * scale * 1.34, 1.8, 0, tau);
+        context.fill();
+      }
+    }
+    function animate(now) {
+      if (still() || !visible || document.hidden) { frame = 0; return; }
+      if (now - lastTime >= 32) {
+        elapsed += Math.min(now - lastTime, 50) / 1000 * (0.5 + react.open * 0.18);
+        lastTime = now;
+        draw(elapsed);
+      }
+      frame = window.requestAnimationFrame(animate);
+    }
+    function resume() {
+      if (!frame && !still() && visible && !document.hidden) { lastTime = performance.now(); frame = window.requestAnimationFrame(animate); }
+    }
+    new ResizeObserver(([entry]) => {
+      width = entry.contentRect.width; height = entry.contentRect.height;
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
+      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) { canvas.width = pixelWidth; canvas.height = pixelHeight; context.setTransform(ratio, 0, 0, ratio, 0, 0); }
+      draw(elapsed);
+      resume();
+    }).observe(canvas);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; resume(); }).observe(canvas);
+    window.addEventListener('pointermove', event => { if (still()) return; pointerX = event.clientX / window.innerWidth - 0.5; pointerY = event.clientY / window.innerHeight - 0.5; }, { passive: true });
+    document.addEventListener('visibilitychange', resume);
+    listeners.push(paused => { if (!paused) resume(); else { react.open = react.openTarget; react.valid = react.validTarget; react.energy = 0; draw(elapsed); } });
+    window.__field = { redraw: () => draw(elapsed) };
+  })();
+
+  /* ---------- « Confier une page à Allya » : le champ s'ouvre dans la première section ---------- */
+  const actions = $('#actions');
+  const ask = $('#ask');
+  const line = $('#line');
+  const input = $('#url');
+  const read = $('#read');
+  const ghost = $('#ghost');
+  const openButton = $('#open');
+
+  function swap(change) {
+    if (document.startViewTransition && !still()) return document.startViewTransition(change).finished.catch(() => {});
+    change();
+    return Promise.resolve();
+  }
+  const text = value => document.createTextNode(value);
+  const strong = value => { const node = document.createElement('b'); node.textContent = value; return node; };
+  const key = value => { const node = document.createElement('kbd'); node.textContent = value; return node; };
+  let readTimer = 0;
+  function say(parts, error, now) {
+    window.clearTimeout(readTimer);
+    readTimer = window.setTimeout(() => { read.classList.toggle('error', Boolean(error)); read.replaceChildren(...parts); }, error || now ? 0 : 240);
+  }
+  function parse(value) {
+    const raw = value.trim();
+    if (!raw) return { state: 'empty' };
+    let address = null;
+    try { address = new URL(raw.includes('://') ? raw : `https://${raw}`); } catch { address = null; }
+    const valid = address && ['https:', 'http:'].includes(address.protocol) && address.hostname.includes('.') && !address.hostname.endsWith('.') && !address.username && !address.password;
+    return valid ? { state: 'valid', host: address.hostname } : { state: 'partial' };
+  }
+  function reactToInput() {
+    const parsed = parse(input.value);
+    line.classList.toggle('typed', input.value.length > 0);
+    line.classList.toggle('own', /^\s*https?:/i.test(input.value));
+    line.classList.toggle('valid', parsed.state === 'valid');
+    react.validTarget = parsed.state === 'valid' ? 1 : 0;
+    if (parsed.state === 'valid') input.removeAttribute('aria-invalid');
+    if (parsed.state === 'empty') say([text('Collez l’adresse d’une page, ou essayez avec l’exemple.')]);
+    else if (parsed.state === 'partial') say([text('Il manque le nom de domaine, par exemple '), strong('votre-site.fr'), text('.')]);
+    else say([key('Entrée'), text(' pour lancer l’audit de '), strong(parsed.host), text('.')]);
+    return parsed;
+  }
+  input.addEventListener('input', () => { react.energy = Math.min(1, react.energy + 0.5); reactToInput(); });
+
+  async function openAsk() {
+    if (main.dataset.open === 'true') { input.focus(); return; }
+    await swap(() => { actions.hidden = true; ask.hidden = false; main.dataset.open = 'true'; });
+    react.openTarget = 1;
+    reactToInput();
+    input.focus({ preventScroll: true });
+  }
+  async function closeAsk() {
+    if (main.dataset.open !== 'true') return;
+    await swap(() => { ask.hidden = true; actions.hidden = false; main.dataset.open = 'false'; });
+    react.openTarget = 0; react.validTarget = 0;
+    openButton.focus({ preventScroll: true });
+  }
+  openButton.addEventListener('click', openAsk);
+  $('#cancel').addEventListener('click', closeAsk);
+  ask.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); closeAsk(); } });
+  $('#open-again').addEventListener('click', async () => {
+    window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
+    for (let tries = 0; tries < 40 && window.scrollY > 2; tries += 1) await sleep(50);
+    await openAsk();
+  });
+
+  async function launch(parsed) {
+    say([text('Maquette : rien n’est envoyé. Voici ce qu’Allya ferait de '), strong(parsed.host), text('.')], false, true);
+    await sleep(still() ? 0 : 900);
+    $('#demonstration').scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
+  }
+  ask.addEventListener('submit', event => {
+    event.preventDefault();
+    const parsed = reactToInput();
+    if (parsed.state !== 'valid') {
+      input.setAttribute('aria-invalid', 'true');
+      say([text('Saisissez l’adresse d’une page, par exemple '), strong('votre-site.fr/contact'), text('.')], true);
+      input.focus();
+      return;
+    }
+    launch(parsed);
+  });
+  $('#sample').addEventListener('click', async () => {
+    const value = 'portail.example/documents';
+    input.focus({ preventScroll: true });
+    if (still()) { input.value = value; reactToInput(); return; }
+    input.value = '';
+    for (let k = 1; k <= value.length; k += 1) { input.value = value.slice(0, k); react.energy = Math.min(1, react.energy + 0.2); reactToInput(); await sleep(18); }
+  });
+
+  // Exemples qui s'écrivent dans le champ vide.
+  const EXAMPLES = ['votre-site.fr/contact', 'votre-site.fr/inscription', 'votre-site.fr/tarifs'];
+  (async () => {
+    ghost.textContent = EXAMPLES[0];
+    for (let round = 0; ; round += 1) {
+      await sleep(2400);
+      if (still() || ask.hidden || input.value) continue;
+      const word = EXAMPLES[(round + 1) % EXAMPLES.length];
+      for (let k = ghost.textContent.length; k >= 13; k -= 1) { ghost.textContent = ghost.textContent.slice(0, k); await sleep(24); }
+      for (let k = 14; k <= word.length; k += 1) { ghost.textContent = word.slice(0, k); await sleep(55); }
+    }
+  })();
+
+  /* ---------- Démonstration : le temps au centre de l'écran pilote le plateau ---------- */
+  const win = $('#win');
+  const address = $('#address');
+  const links = $$('.rail a');
+  let current = 0;
+  function setStep(next) {
+    if (next === current) return;
+    current = next;
+    win.dataset.step = next;
+    address.textContent = next === 4 ? 'a11ya.eu/fr/workspace' : 'portail.example/documents';
+    links.forEach((link, index) => {
+      if (index === next - 1) link.setAttribute('aria-current', 'step'); else link.removeAttribute('aria-current');
+      link.classList.toggle('past', index < next - 1);
+    });
+  }
+  const steps = $$('.step');
+  const narrow = window.matchMedia('(max-width: 980px)');
+  let watcher = null;
+  function watch() {
+    if (watcher) watcher.disconnect();
+    watcher = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) setStep(Number(entry.target.dataset.step)); }), { rootMargin: narrow.matches ? '-74% 0px -20% 0px' : '-46% 0px -46% 0px' });
+    steps.forEach(step => watcher.observe(step));
+  }
+  watch();
+  narrow.addEventListener('change', watch);
+  setStep(1);
+
+  /* ---------- La grille de démonstration, fixe ---------- */
+  const THEMES = ['nccaaccca', 'aa', 'cnc', 'a'.repeat(13), 'aaacccca', 'cn', 'ccccc', 'ccccccaaca', 'ncca', 'cccnccncccccaa', 'ncccaaaacncac', 'cccccccncac', 'acccccaccccc'];
+  const total = { c: 0, n: 0, a: 0 };
+  THEMES.forEach((statuses, index) => {
+    const column = document.createElement('div');
+    const stack = document.createElement('div'); stack.className = 'cells';
+    [...statuses].forEach(status => { const cell = document.createElement('i'); cell.className = 'cell'; cell.dataset.s = status; stack.append(cell); total[status] += 1; });
+    const label = document.createElement('div'); label.className = 'lab'; label.textContent = index + 1;
+    column.append(stack, label);
+    $('#sky').append(column);
+  });
+  window.__next = { ...total, cells: total.c + total.n + total.a };
+
+  /* ---------- Contact : rien n'est envoyé ---------- */
+  const form = $('#form');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const mail = $('#c-mail');
+    const message = $('#c-text');
+    const checks = [
+      [mail, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.value.trim()), 'Saisissez une adresse e-mail, par exemple nom@domaine.fr.'],
+      [message, message.value.trim().length > 0, 'Écrivez votre message.'],
+    ];
+    let first = null;
+    checks.forEach(([field, valid, hint]) => {
+      field.toggleAttribute('aria-invalid', !valid);
+      if (!valid) field.setAttribute('aria-invalid', 'true');
+      $(`#${field.id}-err`).textContent = valid ? '' : hint;
+      if (!valid && !first) first = field;
+    });
+    if (first) { first.focus(); return; }
+    $('#form-note').textContent = 'Maquette : rien n’est envoyé. Sur le site, votre message partirait à l’équipe.';
+  });
+
+  applyMotion();
+})();
+</script>
+</body>
+</html>
